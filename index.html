@@ -1,0 +1,3339 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بهبود — بازی تاس سنتی ایرانی (PWA آفلاین)</title>
+  <meta name="description" content="شبیه‌ساز فیزیکی سه‌بعدی بازی تاس سنتی بهبود با سفره باز و بسته، پرتاب بالای سر و اجرای ۱۰۰٪ آفلاین" />
+  <meta name="theme-color" content="#14090d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="بهبود" />
+  <meta property="og:title" content="بهبود — بازی تاس سنتی ایرانی" />
+  <meta property="og:description" content="شبیه‌ساز فیزیکی سه‌بعدی بازی تاس سنتی بهبود با موتور کواترنیونی و اجرای آفلاین" />
+  <meta property="og:image" content="./og-cover.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <script src="./lz-string.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #090406;
+      --bg-app: #14090d;
+      --bg-card: #1f0f15;
+      --bg-card-2: #2b151e;
+      --gold: #e4bd5d;
+      --gold-light: #f9e29c;
+      --gold-dim: #9c7a2e;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --amber: #f59e0b;
+      --text-main: #f8f1e5;
+      --text-muted: #baa79a;
+      --border-gold: rgba(228, 189, 93, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2a1019 0%, var(--bg-outer) 75%);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .bottom-dock, .bottom-dock * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .btn-throw-main {
+      touch-action: none;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.85);
+      border-left: 1px solid rgba(228, 189, 93, 0.14);
+      border-right: 1px solid rgba(228, 189, 93, 0.14);
+    }
+
+    /* Compact Mobile Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #251018, #170a0f);
+      border-bottom: 1px solid var(--border-gold);
+      flex-shrink: 0;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #3f1826, #1b0a10);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .balance-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .balance-chip .net-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .balance-chip .net-tag.pos {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .balance-chip .net-tag.neg {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      position: relative;
+    }
+
+    .circle-btn .badge-dot {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #1c0f05;
+      font-size: 0.62rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Compact Rivals Strip */
+    .rivals-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 7px 10px;
+      background: #190b10;
+      border-bottom: 1px solid rgba(228, 189, 93, 0.14);
+      flex-shrink: 0;
+    }
+
+    .rival-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 10px;
+      background: rgba(31, 15, 21, 0.92);
+      border: 1px solid rgba(228, 189, 93, 0.16);
+      min-width: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rival-pill.active-bet {
+      border-color: var(--gold);
+    }
+
+    .rival-pill.raising {
+      border-color: var(--amber);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    .rival-pill.is-shooter {
+      border-color: #fde047;
+      background: linear-gradient(135deg, rgba(228, 189, 93, 0.22), rgba(31, 15, 21, 0.95));
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.28);
+    }
+
+    .shooter-crown {
+      position: absolute;
+      top: -8px;
+      left: 6px;
+      background: linear-gradient(135deg, #f59e0b, #fde047);
+      color: #1c0f05;
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .rival-bet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .rival-bet-badge {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .rival-bet-actions {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 7px;
+    }
+
+    .btn-watch-ghost {
+      padding: 11px 8px;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .rival-av {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .rival-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rival-nm {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .rival-st {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rival-st.idle {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .speech-pop {
+      position: absolute;
+      top: calc(100% + 5px);
+      right: 0;
+      left: 0;
+      z-index: 30;
+      background: #fff9ec;
+      color: #1c0f05;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 5px 7px;
+      border-radius: 9px;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-5px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .speech-pop.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Portrait Sofreh Stage */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #12070b;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+
+    #arenaSvg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 54dvh;
+    }
+
+    /* Floating Toast Banner */
+    .toast-banner {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 25;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-12px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-banner.win {
+      background: linear-gradient(135deg, #065f46, #10b981);
+      color: #fff;
+      border: 1.5px solid #a7f3d0;
+    }
+
+    .toast-banner.loss {
+      background: linear-gradient(135deg, #7f1d1d, #dc2626);
+      color: #fff;
+      border: 1.5px solid #fecaca;
+    }
+
+    .toast-banner.push {
+      background: linear-gradient(135deg, #451a03, #d97706);
+      color: #fef3c7;
+      border: 1.5px solid #fcd34d;
+    }
+
+    .toast-banner.foul {
+      background: linear-gradient(135deg, #4c1d95, #9333ea);
+      color: #fff;
+      border: 1.5px solid #e9d5ff;
+    }
+
+    /* Compact One-Line Legend Strip */
+    .legend-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 10px;
+      background: #1a0c11;
+      border-top: 1px solid rgba(228, 189, 93, 0.14);
+      border-bottom: 1px solid rgba(228, 189, 93, 0.14);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .legend-strip .win-txt { color: #6ee7b7; font-weight: 700; }
+    .legend-strip .loss-txt { color: #fca5a5; font-weight: 700; }
+    .legend-strip .push-txt { color: #fcd34d; font-weight: 700; }
+
+    /* Thumb-Zone Bottom Control Sheet */
+    .bottom-dock {
+      padding: 10px 12px 14px;
+      background: linear-gradient(180deg, #1d0e14, #13080c);
+      flex-shrink: 0;
+    }
+
+    /* Setup Controls (Compact Mobile) */
+    .stake-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      padding: 7px 4px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid rgba(228, 189, 93, 0.22);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .chip-btn.selected {
+      background: linear-gradient(135deg, rgba(228, 189, 93, 0.28), rgba(228, 189, 93, 0.08));
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .setup-row-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+      align-items: stretch;
+    }
+
+    .stepper-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid rgba(228, 189, 93, 0.22);
+      border-radius: 11px;
+      padding: 4px 6px;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-light);
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-val {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-card);
+      border: 1px solid rgba(228, 189, 93, 0.22);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 4px;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(228, 189, 93, 0.3), rgba(228, 189, 93, 0.12));
+      color: var(--gold-light);
+      border: 1px solid rgba(228, 189, 93, 0.5);
+    }
+
+    .cta-green {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #15803d, #10b981);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32);
+    }
+
+    /* Raise Match Card (Thumb Zone) */
+    .raise-card {
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.26), rgba(120, 53, 15, 0.42));
+      border: 1.5px solid var(--amber);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .raise-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #fde68a;
+      margin-bottom: 3px;
+    }
+
+    .raise-desc {
+      font-size: 0.74rem;
+      color: #fef3c7;
+      margin-bottom: 9px;
+    }
+
+    .raise-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-amber-solid {
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #1c0f05;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .btn-amber-outline {
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--amber);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* Throw Controls (Thumb Zone) */
+    .power-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .power-track {
+      position: relative;
+      flex: 1;
+      height: 15px;
+      border-radius: 999px;
+      background: #0d0508;
+      border: 1px solid rgba(228, 189, 93, 0.28);
+      overflow: hidden;
+    }
+
+    .power-zone-bad {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 52%;
+      height: 100%;
+      background: rgba(239, 68, 68, 0.2);
+      border-left: 2px dashed #facc15;
+    }
+
+    .power-zone-good {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48%;
+      height: 100%;
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .power-fill {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(270deg, #ef4444 0%, #f59e0b 50%, #10b981 75%, #fde047 100%);
+    }
+
+    .power-txt {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      min-width: 82px;
+      text-align: left;
+    }
+
+    .throw-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-throw-main {
+      flex: 1;
+      padding: 13px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #c99a31, #e8c367, #b68421);
+      color: #1c0f05;
+      font-size: 0.92rem;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(228, 189, 93, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-throw-main.charging {
+      background: linear-gradient(135deg, #10b981, #34d399, #059669);
+      color: #032117;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.55);
+    }
+
+    .btn-throw-fast {
+      padding: 13px 12px;
+      border-radius: 13px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-light);
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .mid-close-btn {
+      width: 100%;
+      margin-top: 7px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(228, 189, 93, 0.08);
+      border: 1px dashed rgba(228, 189, 93, 0.35);
+      color: var(--gold-light);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* Mobile Bottom-Sheet Modals */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 2, 4, 0.76);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #1c0d13;
+      border-top: 2px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 16px 22px;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.75);
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(36px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(228, 189, 93, 0.38);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sheet-head h2 {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--gold-light);
+    }
+
+    .close-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .rules-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .r-box {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .r-box.win-b { border-color: rgba(16, 185, 129, 0.4); }
+    .r-box.loss-b { border-color: rgba(239, 68, 68, 0.4); }
+
+    .r-box-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .win-b .r-box-title { color: #6ee7b7; }
+    .loss-b .r-box-title { color: #fca5a5; }
+
+    .combo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      padding: 3px 5px;
+      margin-bottom: 4px;
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .mini-pair {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .inspector-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: radial-gradient(circle at center, #28121b, #12080c);
+      border: 1px solid var(--border-gold);
+      margin-bottom: 12px;
+    }
+
+    .inspect-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .inspect-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .rule-notes {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: #e8ddd2;
+    }
+
+    .rule-notes li {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border-right: 3px solid var(--gold);
+    }
+
+    .history-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      font-size: 0.76rem;
+      border-right: 3px solid transparent;
+    }
+
+    .hist-row.win { border-right-color: #10b981; }
+    .hist-row.loss { border-right-color: #ef4444; }
+    .hist-row.push { border-right-color: #f59e0b; }
+    .hist-row.foul { border-right-color: #a855f7; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 18px 8px;
+    }
+
+    /* Header Quick Top-Up Button */
+    .buy-mini-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #15803d, #10b981);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 2px;
+      line-height: 1;
+    }
+
+    /* Centered Buy-In / Out-of-Money Modal */
+    .center-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 2, 4, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .center-modal-backdrop.open {
+      display: flex;
+    }
+
+    .center-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #251018, #14080c);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      text-align: center;
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.93); opacity: 0.5; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-emblem {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #431827, #1c0a11);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 0 24px rgba(228, 189, 93, 0.28);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .money-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0e0508;
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .money-input-wrap:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(228, 189, 93, 0.25);
+    }
+
+    .money-input {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 900;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .money-unit {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .quick-buy-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .quick-buy-chip {
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid rgba(228, 189, 93, 0.25);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .quick-buy-chip.selected {
+      background: linear-gradient(135deg, rgba(228, 189, 93, 0.3), rgba(228, 189, 93, 0.1));
+      border-color: var(--gold);
+    }
+
+    .modal-err {
+      min-height: 18px;
+      font-size: 0.74rem;
+      color: #fca5a5;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .btn-cancel-ghost {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: transparent;
+      border: 1px solid rgba(228, 189, 93, 0.24);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Mobile Header -->
+    <header class="app-header">
+      <div class="brand-mini">
+        <div class="brand-logo" aria-hidden="true" style="overflow:hidden;padding:0;">
+          <img src="./icon-192.png" alt="لوگوی بهبود" width="30" height="30" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </div>
+        <span class="brand-name">بهبود</span>
+      </div>
+
+      <div class="balance-chip">
+        <span id="userBalanceText">۰ میلیون</span>
+        <span class="net-tag" id="userNetText">۰</span>
+        <button class="buy-mini-btn" id="btnHeaderBuy" type="button" title="خرید اعتبار بیشتر">+</button>
+      </div>
+
+      <div class="header-actions">
+        <button class="circle-btn" id="btnInstallPwa" type="button" title="نصب اپلیکیشن بهبود" style="display:none;background:linear-gradient(135deg,#15803d,#10b981);color:#fff;border-color:#6ee7b7;">⬇</button>
+        <button class="circle-btn" id="btnOpenRules" type="button" title="قوانین و بررسی تاس">🎲</button>
+        <button class="circle-btn" id="btnOpenHistory" type="button" title="تاریخچه پرتاب‌ها">
+          <span>📜</span>
+          <span class="badge-dot" id="historyCountDot">۰</span>
+        </button>
+        <button class="circle-btn" id="btnSound" type="button" title="قطع و وصل صدا">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button class="circle-btn" id="btnReset" type="button" title="شروع مجدد">↻</button>
+      </div>
+    </header>
+
+    <!-- Compact Rivals Strip -->
+    <div class="rivals-strip" id="rivalsBar"></div>
+
+    <!-- Portrait Mobile Sofreh Arena -->
+    <div class="stage-wrap">
+      <div class="toast-banner" id="resultBanner"></div>
+
+      <svg id="arenaSvg" viewBox="0 0 420 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="سفره موبایلی بازی بهبود و شبیه‌سازی پرتاب دو تاس">
+        <defs>
+          <radialGradient id="roomGlow" cx="50%" cy="46%" r="60%">
+            <stop offset="0%" stop-color="#361420" />
+            <stop offset="60%" stop-color="#1b0a10" />
+            <stop offset="100%" stop-color="#0c0407" />
+          </radialGradient>
+          <radialGradient id="sofrehFelt" cx="50%" cy="48%" r="58%">
+            <stop offset="0%" stop-color="#17654c" />
+            <stop offset="68%" stop-color="#0d4231" />
+            <stop offset="100%" stop-color="#07271d" />
+          </radialGradient>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f9e29c" />
+            <stop offset="50%" stop-color="#c99a31" />
+            <stop offset="100%" stop-color="#8b6216" />
+          </linearGradient>
+          <linearGradient id="crimsonFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#7c1927" />
+            <stop offset="100%" stop-color="#480c15" />
+          </linearGradient>
+          <linearGradient id="billGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#d8f3dc" />
+            <stop offset="55%" stop-color="#52b788" />
+            <stop offset="100%" stop-color="#2d6a4f" />
+          </linearGradient>
+          <linearGradient id="billGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef3c7" />
+            <stop offset="55%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+          <pattern id="rugPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M12 0 L24 12 L12 24 L0 12 Z" fill="none" stroke="rgba(228,189,93,0.1)" stroke-width="1" />
+          </pattern>
+        </defs>
+
+        <!-- Background -->
+        <rect width="420" height="430" fill="url(#roomGlow)" />
+        <rect width="420" height="430" fill="url(#rugPattern)" />
+
+        <!-- Portrait Persian Carpet Frame -->
+        <rect x="10" y="10" width="346" height="410" rx="24" fill="url(#crimsonFrame)" stroke="url(#goldGrad)" stroke-width="3" />
+        <rect x="18" y="18" width="330" height="394" rx="18" fill="none" stroke="rgba(249,226,156,0.34)" stroke-width="1.2" stroke-dasharray="6 4" />
+
+        <!-- Emerald Velvet Sofreh -->
+        <rect x="26" y="26" width="314" height="378" rx="15" fill="url(#sofrehFelt)" stroke="url(#goldGrad)" stroke-width="2" />
+
+        <!-- Corner Filigrees -->
+        <g stroke="rgba(249,226,156,0.34)" fill="none" stroke-width="1.3">
+          <path d="M36 52 Q36 36 52 36" />
+          <path d="M330 52 Q330 36 314 36" />
+          <path d="M36 378 Q36 394 52 394" />
+          <path d="M330 378 Q330 394 314 394" />
+        </g>
+
+        <!-- Central Shamsa Medallion -->
+        <g transform="translate(183, 206)" opacity="0.2">
+          <circle r="84" fill="none" stroke="#f9e29c" stroke-width="1.3" stroke-dasharray="5 4" />
+          <circle r="64" fill="none" stroke="#f9e29c" stroke-width="1" />
+          <polygon points="0,-76 18,-18 76,0 18,18 0,76 -18,18 -76,0 -18,-18" fill="none" stroke="#e4bd5d" stroke-width="1.2" />
+          <polygon points="0,-76 18,-18 76,0 18,18 0,76 -18,18 -76,0 -18,-18" fill="none" stroke="#e4bd5d" stroke-width="1" transform="rotate(45)" />
+        </g>
+
+        <!-- Pot Pill Top Center -->
+        <g transform="translate(183, 52)">
+          <rect x="-126" y="-17" width="252" height="34" rx="17" fill="rgba(12, 6, 9, 0.82)" stroke="url(#goldGrad)" stroke-width="1.4" />
+          <text id="svgPotTotal" x="0" y="5" text-anchor="middle" fill="#f9e29c" font-size="12.5" font-weight="800">سفره خالی است — مبلغ را پهن کنید</text>
+        </g>
+        <text id="svgPotBreakdown" x="183" y="83" text-anchor="middle" fill="#b7e4c7" font-size="10.2" font-weight="600">سهم شما: ۰ | سهم حریفان: ۰</text>
+
+        <!-- Banknote Stacks -->
+        <g id="cashPilesLayer"></g>
+        <!-- Ripples -->
+        <g id="ripplesLayer"></g>
+        <!-- Flight Trails -->
+        <g id="trailsLayer"></g>
+        <!-- Shadows -->
+        <g id="diceShadowsLayer"></g>
+
+        <!-- Shooter Figure at Bottom -->
+        <g transform="translate(183, 386)">
+          <path d="M-80,-48 Q0,-63 80,-48" fill="none" stroke="rgba(250, 204, 21, 0.36)" stroke-width="1.3" stroke-dasharray="4 4" />
+          <text x="0" y="-61" text-anchor="middle" fill="rgba(250, 204, 21, 0.8)" font-size="9.5" font-weight="700">▲ خط بالای سر (حداقل ۹۵ سم) ▲</text>
+          <path d="M-36,18 C-36,-4 -20,-13 0,-13 C20,-13 36,-4 36,18 Z" fill="#2d141e" stroke="#d4af37" stroke-width="1.5" />
+          <circle cx="0" cy="-26" r="15" fill="#3b1b27" stroke="#e4bd5d" stroke-width="1.5" />
+          <path d="M-13,-30 Q0,-44 13,-30" fill="#1a0c11" stroke="#c99a31" stroke-width="1.2" />
+          <g id="shooterHand" transform="translate(28, -10)">
+            <circle cx="0" cy="0" r="8" fill="#e5b899" stroke="#8b5e3c" stroke-width="1.2" />
+          </g>
+          <text id="svgShooterName" x="0" y="9" text-anchor="middle" fill="#f9e29c" font-size="9.5" font-weight="800">صاحب سفره (شما) 👑</text>
+        </g>
+
+        <!-- 3D Projected Dice Layer -->
+        <g id="diceLayer"></g>
+
+        <!-- Slim Right Altimeter -->
+        <g transform="translate(364, 14)">
+          <rect x="0" y="0" width="48" height="402" rx="13" fill="rgba(18, 9, 13, 0.9)" stroke="url(#goldGrad)" stroke-width="1.3" />
+          <text x="24" y="18" text-anchor="middle" fill="#f9e29c" font-size="9.2" font-weight="800">ارتفاع</text>
+
+          <!-- Track -->
+          <rect x="18" y="28" width="12" height="314" rx="6" fill="#0c0407" stroke="rgba(228,189,93,0.26)" stroke-width="1" />
+          <!-- Above head (95..200 -> y=29..193) -->
+          <rect x="19" y="29" width="10" height="164" rx="5" fill="rgba(16, 185, 129, 0.25)" />
+          <!-- Below head (0..95 -> y=193..341) -->
+          <rect x="19" y="193" width="10" height="148" rx="5" fill="rgba(239, 68, 68, 0.22)" />
+
+          <!-- Head Line 95cm -->
+          <line x1="6" y1="193" x2="42" y2="193" stroke="#facc15" stroke-width="1.8" stroke-dasharray="3 2" />
+          <text x="24" y="188" text-anchor="middle" fill="#fde047" font-size="8.2" font-weight="800">سر ۹۵</text>
+
+          <text x="24" y="40" text-anchor="middle" fill="#86efac" font-size="7.8">۲۰۰</text>
+          <text x="24" y="336" text-anchor="middle" fill="#c2b0a3" font-size="7.5">سفره</text>
+
+          <!-- Peak Line & Live Dots -->
+          <line id="altPeakLine" x1="10" y1="341" x2="38" y2="341" stroke="#34d399" stroke-width="1.8" opacity="0" />
+          <circle id="altDot1" cx="21" cy="338" r="4.8" fill="#fef08a" stroke="#1c0f05" stroke-width="1.2" />
+          <circle id="altDot2" cx="27" cy="338" r="4.8" fill="#6ee7b7" stroke="#1c0f05" stroke-width="1.2" />
+
+          <!-- Peak Readout -->
+          <rect x="5" y="352" width="38" height="40" rx="8" fill="#24131a" stroke="rgba(228,189,93,0.28)" />
+          <text x="24" y="366" text-anchor="middle" fill="#c2b0a3" font-size="7.5">اوج</text>
+          <text id="altPeakText" x="24" y="383" text-anchor="middle" fill="#f9e29c" font-size="9.5" font-weight="800">۰ سم</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Always-Visible 1-Line Quick Legend -->
+    <div class="legend-strip">
+      <span><span class="win-txt">برد:</span> ۶-۶، ۵-۵، ۳-۳، ۵-۶</span>
+      <span><span class="loss-txt">باخت:</span> ۱-۱، ۲-۲، ۴-۴، ۱-۲</span>
+      <span><span class="push-txt">بقیه:</span> دست جا (تکرار)</span>
+    </div>
+
+    <!-- Thumb-Zone Dynamic Action Dock -->
+    <section class="bottom-dock">
+      <!-- PHASE 1: Setup Sofreh -->
+      <div id="dockSetup">
+        <div class="stake-chips" id="presetGrid">
+          <button class="chip-btn" data-amount="10" type="button">۱۰ میلیون</button>
+          <button class="chip-btn" data-amount="20" type="button">۲۰ میلیون</button>
+          <button class="chip-btn selected" data-amount="30" type="button">۳۰ میلیون</button>
+          <button class="chip-btn" data-amount="50" type="button">۵۰ میلیون</button>
+        </div>
+
+        <div class="setup-row-2">
+          <div class="stepper-box">
+            <button class="step-btn" id="btnStakeMinus" type="button" aria-label="کاهش مبلغ">−</button>
+            <div class="step-val" id="selectedStakeText">۳۰ میلیون</div>
+            <button class="step-btn" id="btnStakePlus" type="button" aria-label="افزایش مبلغ">+</button>
+          </div>
+          <div class="seg-toggle">
+            <button class="seg-btn active" id="btnModeOpen" type="button">سفره باز</button>
+            <button class="seg-btn" id="btnModeClosed" type="button">سفره بسته</button>
+          </div>
+        </div>
+
+        <button class="cta-green" id="btnOpenSofreh" type="button">پهن کردن سفره (۳۰ میلیون)</button>
+      </div>
+
+      <!-- PHASE 2: Awaiting Raise Match -->
+      <div id="dockRaise" style="display: none;">
+        <div class="raise-card">
+          <div class="raise-title" id="raiseBoxTitle">سفره بالا رفت!</div>
+          <div class="raise-desc" id="raiseBoxDesc"></div>
+          <div class="raise-btns">
+            <button class="btn-amber-solid" id="btnMatchAndLock" type="button">هم‌پا و بستن سفره</button>
+            <button class="btn-amber-outline" id="btnMatchKeepOpen" type="button">هم‌پا (سفره باز)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3: Ready to Throw / Throwing -->
+      <div id="dockThrow" style="display: none;">
+        <div class="power-bar-row">
+          <div class="power-track">
+            <div class="power-zone-bad" title="زیر خط سر (خطا)"></div>
+            <div class="power-zone-good" title="بالای سر (مجاز)"></div>
+            <div class="power-fill" id="powerFill"></div>
+          </div>
+          <span class="power-txt" id="powerReadout">آماده پرتاب</span>
+        </div>
+
+        <div class="throw-btn-row">
+          <button class="btn-throw-main" id="btnThrowHold" type="button">
+            <span>🎲</span>
+            <span id="throwBtnLabel">نگه دارید و رها کنید</span>
+          </button>
+          <button class="btn-throw-fast" id="btnQuickThrow" type="button">پرتاب سریع</button>
+        </div>
+
+        <button class="mid-close-btn" id="btnToggleCloseMid" type="button" style="display: none;">
+          بستن سفره (جلوگیری از بالا رفتن بیشتر)
+        </button>
+      </div>
+
+      <!-- PHASE 4: AI Rival is Sofreh-dar (User bets against them) -->
+      <div id="dockRivalBet" style="display: none;">
+        <div class="rival-bet-head">
+          <span id="rivalBetTitle">سفره‌دار: حاجی رضا</span>
+          <span class="rival-bet-badge" id="rivalBetModeBadge">سفره باز</span>
+        </div>
+
+        <div class="stake-chips" id="rivalBetChips">
+          <button class="chip-btn" data-bet="5" type="button">۵ میلیون</button>
+          <button class="chip-btn" data-bet="10" type="button">۱۰ میلیون</button>
+          <button class="chip-btn" data-bet="20" type="button">۲۰ میلیون</button>
+          <button class="chip-btn" data-bet="max" type="button">کل مانده</button>
+        </div>
+
+        <div class="setup-row-2">
+          <div class="stepper-box">
+            <button class="step-btn" id="btnUserBetMinus" type="button" aria-label="کاهش شرط">−</button>
+            <div class="step-val" id="userBetAmountText">۱۰ میلیون</div>
+            <button class="step-btn" id="btnUserBetPlus" type="button" aria-label="افزایش شرط">+</button>
+          </div>
+          <button class="btn-amber-outline" id="btnRaiseRival" type="button">بالا بردن (+۱۰م)</button>
+        </div>
+
+        <div class="rival-bet-actions">
+          <button class="cta-green" id="btnConfirmUserBet" type="button">ریختن روی سفره و پرتاب</button>
+          <button class="btn-watch-ghost" id="btnWatchRivalRoll" type="button">تماشا (۰ م)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Sheet: Rules & 3D Opposite-Face Die Inspector -->
+  <div class="sheet-backdrop" id="rulesSheet" role="dialog" aria-modal="true">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2>نقش‌ها و بررسی سه‌بعدی تاس</h2>
+        <button class="close-pill" id="btnCloseRules" type="button">بستن ✕</button>
+      </div>
+
+      <div class="rules-two-col">
+        <div class="r-box win-b">
+          <div class="r-box-title">برد صاحب سفره ✓</div>
+          <div id="winCombosList"></div>
+        </div>
+        <div class="r-box loss-b">
+          <div class="r-box-title">باخت (سهم بقیه) ✕</div>
+          <div id="lossCombosList"></div>
+        </div>
+      </div>
+
+      <div class="inspector-card">
+        <svg id="inspectorSvg" viewBox="0 0 200 150" width="180" height="135"></svg>
+        <div id="inspectorCaption" style="font-size: 0.78rem; font-weight: 800; color: #f9e29c;">
+          روی تاس: ۱ — پشت تاس: ۶
+        </div>
+        <div class="inspect-grid">
+          <button class="inspect-btn" data-face="1" type="button">۱ (پشت ۶)</button>
+          <button class="inspect-btn" data-face="6" type="button">۶ (پشت ۱)</button>
+          <button class="inspect-btn" data-face="2" type="button">۲ (پشت ۵)</button>
+          <button class="inspect-btn" data-face="5" type="button">۵ (پشت ۲)</button>
+          <button class="inspect-btn" data-face="3" type="button">۳ (پشت ۴)</button>
+          <button class="inspect-btn" data-face="4" type="button">۴ (پشت ۳)</button>
+        </div>
+      </div>
+
+      <ul class="rule-notes">
+        <li><strong>چیدمان استاندارد تاس:</strong> ۱ پشتش ۶، ۲ پشتش ۵ و ۳ پشتش ۴ است.</li>
+        <li><strong>قانون تکرار و چرخش سفره‌دار:</strong> در <strong>برد</strong>، جایزه به سفره‌دار می‌رسد و دوباره خودش سفره می‌اندازد. در <strong>دست جا</strong> (سایر اعداد)، هیچ پولی جابه‌جا نمی‌شود و همان سفره‌دار دوباره تکرار می‌کند. در <strong>باخت</strong>، پول به حریفان می‌رسد و نوبت سفره‌داری به <strong>نفر بعدی</strong> می‌رود.</li>
+        <li><strong>سفره باز و بسته:</strong> در سفره باز حریفان می‌توانند مبلغ را بالا ببرند و شما باید هم‌پا شوید. در سفره بسته سقف همان مبلغ اولیه است.</li>
+        <li><strong>پرتاب بالای سر:</strong> هر دو تاس باید همزمان از خط سر (۹۵ سانتی‌متر) بالاتر بروند؛ وگرنه خطا شده و تکرار می‌شود.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: History -->
+  <div class="sheet-backdrop" id="historySheet" role="dialog" aria-modal="true">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2>تاریخچه پرتاب‌ها (<span id="roundCounterText">۰</span>)</h2>
+        <button class="close-pill" id="btnCloseHistory" type="button">بستن ✕</button>
+      </div>
+      <div class="history-feed" id="historyList">
+        <div class="empty-msg">هنوز تاسی روی سفره نیفتاده است.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Buy-In Modal (Initial Money Prompt) -->
+  <div class="center-modal-backdrop open" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startModalTitle">
+    <div class="center-modal-card">
+      <div class="modal-emblem" style="overflow:hidden;padding:0;"><img src="./icon-192.png" alt="بهبود" width="54" height="54" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>
+      <h2 class="modal-title" id="startModalTitle">به بازی بهبود خوش آمدید</h2>
+      <p class="modal-sub">با چقدر می‌خواهید وارد سفره شوید؟ مبلغ اولیه را به <strong>میلیون تومان</strong> وارد کنید.</p>
+
+      <div class="money-input-wrap">
+        <input class="money-input" id="startAmountInput" type="number" inputmode="numeric" min="1" max="100000" value="100" aria-label="مبلغ شروع به میلیون تومان" />
+        <span class="money-unit">میلیون تومان</span>
+      </div>
+
+      <div class="quick-buy-grid" id="startQuickGrid">
+        <button class="quick-buy-chip" data-val="50" type="button">۵۰ م</button>
+        <button class="quick-buy-chip selected" data-val="100" type="button">۱۰۰ م</button>
+        <button class="quick-buy-chip" data-val="200" type="button">۲۰۰ م</button>
+        <button class="quick-buy-chip" data-val="500" type="button">۵۰۰ م</button>
+      </div>
+
+      <div class="modal-err" id="startModalErr"></div>
+      <button class="cta-green" id="btnConfirmStart" type="button">ورود به سفره و شروع بازی</button>
+    </div>
+  </div>
+
+  <!-- Buy / Top-Up Chips Modal (When Out of Money or Tapping +) -->
+  <div class="center-modal-backdrop" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+    <div class="center-modal-card">
+      <div class="modal-emblem" id="buyModalIcon">💰</div>
+      <h2 class="modal-title" id="buyModalTitle">خرید اعتبار جدید</h2>
+      <p class="modal-sub" id="buyModalSub">مبلغ مورد نظر برای اضافه شدن به موجودی را به <strong>میلیون تومان</strong> وارد کنید.</p>
+
+      <div class="money-input-wrap">
+        <input class="money-input" id="buyAmountInput" type="number" inputmode="numeric" min="1" max="100000" value="100" aria-label="مبلغ خرید به میلیون تومان" />
+        <span class="money-unit">میلیون تومان</span>
+      </div>
+
+      <div class="quick-buy-grid" id="buyQuickGrid">
+        <button class="quick-buy-chip" data-val="50" type="button">+۵۰ م</button>
+        <button class="quick-buy-chip selected" data-val="100" type="button">+۱۰۰ م</button>
+        <button class="quick-buy-chip" data-val="200" type="button">+۲۰۰ م</button>
+        <button class="quick-buy-chip" data-val="500" type="button">+۵۰۰ م</button>
+      </div>
+
+      <div class="modal-err" id="buyModalErr"></div>
+      <button class="cta-green" id="btnConfirmBuy" type="button">خرید و ادامه بازی</button>
+      <button class="btn-cancel-ghost" id="btnCancelBuy" type="button">انصراف</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. PERSIAN DIGITS & WEB AUDIO SOUND ENGINE
+      // =========================================================
+      const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      const toFa = (v) => String(v).replace(/\d/g, d => faDigits[+d]);
+      const formatM = (amt) => `${amt < 0 ? '−' : ''}${toFa(Math.abs(amt))} میلیون`;
+      const formatShortM = (amt) => `${amt < 0 ? '−' : ''}${toFa(Math.abs(amt))} م`;
+
+      const Sound = {
+        ctx: null,
+        enabled: true,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        tone(freq, dur, type = 'sine', gainVal = 0.12, delay = 0) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(gainVal, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        },
+        noiseBurst(dur = 0.06, filterFreq = 1200, gainVal = 0.14) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const len = Math.floor(this.ctx.sampleRate * dur);
+          const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = filterFreq;
+          filter.Q.value = 1.6;
+          const gain = this.ctx.createGain();
+          gain.gain.value = gainVal;
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start();
+        },
+        playCash() {
+          this.noiseBurst(0.07, 2200, 0.12);
+          this.tone(880, 0.09, 'triangle', 0.07, 0.02);
+          this.tone(1174, 0.1, 'triangle', 0.06, 0.07);
+        },
+        playWhoosh() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190, t);
+          osc.frequency.exponentialRampToValueAtTime(520, t + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(240, t + 0.34);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.08, t + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.36);
+        },
+        playBounce(intensity = 1) {
+          const vol = Math.min(0.22, Math.max(0.04, intensity * 0.18));
+          this.noiseBurst(0.045, 900 + Math.random() * 500, vol);
+          this.tone(240 + Math.random() * 110, 0.055, 'triangle', vol * 0.7);
+        },
+        playClack() {
+          this.noiseBurst(0.03, 3000, 0.16);
+          this.tone(1320, 0.04, 'square', 0.05);
+        },
+        playWin() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.24, 'triangle', 0.12, i * 0.09));
+        },
+        playLoss() {
+          [349.23, 311.13, 261.63].forEach((f, i) => this.tone(f, 0.26, 'sawtooth', 0.07, i * 0.12));
+        },
+        playPush() {
+          this.tone(440, 0.14, 'triangle', 0.09, 0);
+          this.tone(392, 0.18, 'triangle', 0.08, 0.12);
+        },
+        playFoul() {
+          this.tone(220, 0.16, 'sawtooth', 0.08, 0);
+          this.tone(185, 0.22, 'sawtooth', 0.08, 0.14);
+        }
+      };
+
+      // =========================================================
+      // 2. TRUE 3D-PROJECTED SVG DIE ENGINE (1↔6, 2↔5, 3↔4)
+      // =========================================================
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const DIE_FACES = [
+        { val: 1, opp: 6, n: [0, 0, 1],  u: [1, 0, 0],  v: [0, 1, 0] },
+        { val: 6, opp: 1, n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
+        { val: 2, opp: 5, n: [1, 0, 0],  u: [0, 0, -1], v: [0, 1, 0] },
+        { val: 5, opp: 2, n: [-1, 0, 0], u: [0, 0, 1],  v: [0, 1, 0] },
+        { val: 3, opp: 4, n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, -1] },
+        { val: 4, opp: 3, n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, 1] }
+      ];
+
+      const FACE_TARGET_ROT = {
+        1: { rx: 0,           ry: 0 },
+        6: { rx: Math.PI,     ry: 0 },
+        2: { rx: 0,           ry: -Math.PI / 2 },
+        5: { rx: 0,           ry: Math.PI / 2 },
+        3: { rx: Math.PI / 2, ry: 0 },
+        4: { rx: -Math.PI / 2, ry: 0 }
+      };
+
+      const PIP_LAYOUTS = {
+        1: [[0, 0]],
+        2: [[-0.46, -0.46], [0.46, 0.46]],
+        3: [[-0.48, -0.48], [0, 0], [0.48, 0.48]],
+        4: [[-0.46, -0.46], [0.46, -0.46], [-0.46, 0.46], [0.46, 0.46]],
+        5: [[-0.48, -0.48], [0.48, -0.48], [0, 0], [-0.48, 0.48], [0.48, 0.48]],
+        6: [[-0.46, -0.5], [0.46, -0.5], [-0.46, 0], [0.46, 0], [-0.46, 0.5], [0.46, 0.5]]
+      };
+
+      function cryptoRand() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] / 4294967296;
+        }
+        return Math.random();
+      }
+
+      function quatNorm(q) {
+        const len = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+        return [q[0] / len, q[1] / len, q[2] / len, q[3] / len];
+      }
+
+      function quatMul(a, b) {
+        return [
+          a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+          a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+          a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+          a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]
+        ];
+      }
+
+      function quatFromAxisAngle(ax, ay, az, angle) {
+        const len = Math.hypot(ax, ay, az) || 1;
+        const half = angle * 0.5;
+        const s = Math.sin(half) / len;
+        return [Math.cos(half), ax * s, ay * s, az * s];
+      }
+
+      function quatFromEuler(rx, ry, rz) {
+        const qx = quatFromAxisAngle(1, 0, 0, rx);
+        const qy = quatFromAxisAngle(0, 1, 0, ry);
+        const qz = quatFromAxisAngle(0, 0, 1, rz);
+        return quatNorm(quatMul(qz, quatMul(qy, qx)));
+      }
+
+      // Shoemake's exact Haar-uniform random orientation on SO(3) (zero gimbal bias)
+      function randomUniformQuat() {
+        const u1 = cryptoRand();
+        const u2 = cryptoRand() * Math.PI * 2;
+        const u3 = cryptoRand() * Math.PI * 2;
+        const sq1 = Math.sqrt(1 - u1);
+        const sq2 = Math.sqrt(u1);
+        return quatNorm([
+          sq1 * Math.sin(u2),
+          sq1 * Math.cos(u2),
+          sq2 * Math.sin(u3),
+          sq2 * Math.cos(u3)
+        ]);
+      }
+
+      function quatRotate(q, v) {
+        const [w, qx, qy, qz] = q;
+        const [vx, vy, vz] = v;
+        const tx = 2 * (qy * vz - qz * vy);
+        const ty = 2 * (qz * vx - qx * vz);
+        const tz = 2 * (qx * vy - qy * vx);
+        return [
+          vx + w * tx + (qy * tz - qz * ty),
+          vy + w * ty + (qz * tx - qx * tz),
+          vz + w * tz + (qx * ty - qy * tx)
+        ];
+      }
+
+      function readTopFaceFromQuat(q) {
+        let bestFace = DIE_FACES[0];
+        let bestDot = -Infinity;
+        for (const face of DIE_FACES) {
+          const rn = quatRotate(q, face.n);
+          if (rn[2] > bestDot) {
+            bestDot = rn[2];
+            bestFace = face;
+          }
+        }
+        return bestFace;
+      }
+
+      const CUBE_CORNERS = [
+        [-1,-1,-1], [1,-1,-1], [-1,1,-1], [1,1,-1],
+        [-1,-1, 1], [1,-1, 1], [-1,1, 1], [1,1, 1]
+      ];
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      }
+
+      function render3DDieQuat(parentGroup, cx, cy, size, q) {
+        const camDist = 6.5;
+        const visibleFaces = [];
+
+        for (const face of DIE_FACES) {
+          const rn = quatRotate(q, face.n);
+          if (rn[2] <= 0.04) continue;
+          const cornerSigns = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+          const pts2d = cornerSigns.map(([su, sv]) => {
+            const p3 = [
+              face.n[0] + su * face.u[0] + sv * face.v[0],
+              face.n[1] + su * face.u[1] + sv * face.v[1],
+              face.n[2] + su * face.u[2] + sv * face.v[2]
+            ];
+            const rp = quatRotate(q, p3);
+            const persp = camDist / (camDist - rp[2]);
+            return [cx + rp[0] * size * 0.52 * persp, cy - rp[1] * size * 0.52 * persp];
+          });
+          const light = Math.max(0.42, Math.min(1.06, 0.52 + rn[2] * 0.45 - rn[0] * 0.14 + rn[1] * 0.18));
+          visibleFaces.push({ face, rn, pts2d, light });
+        }
+
+        visibleFaces.sort((a, b) => a.rn[2] - b.rn[2]);
+
+        for (const { face, rn, pts2d, light } of visibleFaces) {
+          const r = Math.min(255, Math.round(252 * light));
+          const g = Math.min(255, Math.round(244 * light));
+          const b = Math.min(255, Math.round(225 * light));
+
+          parentGroup.appendChild(svgEl('polygon', {
+            points: pts2d.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
+            fill: `rgb(${r},${g},${b})`,
+            stroke: '#b69554',
+            'stroke-width': Math.max(1.0, size * 0.036).toFixed(1),
+            'stroke-linejoin': 'round'
+          }));
+
+          const isRed = face.val === 1 || face.val === 4;
+          const pipColor = isRed ? '#b91c1c' : '#1b1417';
+          const pipBaseR = (face.val === 1 ? 0.21 : 0.145) * size * 0.52;
+
+          for (const [pu, pv] of PIP_LAYOUTS[face.val]) {
+            const p3 = [
+              face.n[0] * 1.01 + pu * face.u[0] + pv * face.v[0],
+              face.n[1] * 1.01 + pu * face.u[1] + pv * face.v[1],
+              face.n[2] * 1.01 + pu * face.u[2] + pv * face.v[2]
+            ];
+            const rp = quatRotate(q, p3);
+            const persp = camDist / (camDist - rp[2]);
+            const px = cx + rp[0] * size * 0.52 * persp;
+            const py = cy - rp[1] * size * 0.52 * persp;
+            const rMajor = pipBaseR * persp;
+            const rMinor = rMajor * Math.max(0.28, rn[2]);
+            const angle = Math.atan2(-rn[1], rn[0]) * (180 / Math.PI) + 90;
+
+            parentGroup.appendChild(svgEl('ellipse', {
+              cx: px.toFixed(1),
+              cy: py.toFixed(1),
+              rx: rMajor.toFixed(1),
+              ry: rMinor.toFixed(1),
+              transform: `rotate(${angle.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})`,
+              fill: pipColor
+            }));
+          }
+        }
+      }
+
+      function render3DDie(parentGroup, cx, cy, size, rx, ry, rz) {
+        render3DDieQuat(parentGroup, cx, cy, size, quatFromEuler(rx, ry, rz));
+      }
+
+      function createMiniDieSvg(val, size = 19) {
+        const svg = svgEl('svg', { width: size, height: size, viewBox: '0 0 24 24' });
+        svg.appendChild(svgEl('rect', {
+          x: 1.5, y: 1.5, width: 21, height: 21, rx: 4.5,
+          fill: '#fcf5e5', stroke: '#c99a31', 'stroke-width': 1.4
+        }));
+        const color = (val === 1 || val === 4) ? '#b91c1c' : '#1b1417';
+        const r = val === 1 ? 2.8 : 2.05;
+        for (const [u, v] of PIP_LAYOUTS[val]) {
+          svg.appendChild(svgEl('circle', {
+            cx: (12 + u * 11).toFixed(1),
+            cy: (12 - v * 11).toFixed(1),
+            r, fill: color
+          }));
+        }
+        return svg;
+      }
+
+      // =========================================================
+      // 3. GAME RULES & STATE
+      // =========================================================
+      const HEAD_HEIGHT_CM = 95;
+      const MAX_GAUGE_CM = 200;
+
+      function evaluateRoll(d1, d2) {
+        const a = Math.min(d1, d2);
+        const b = Math.max(d1, d2);
+        if ((a === 6 && b === 6) || (a === 5 && b === 5) || (a === 3 && b === 3) || (a === 5 && b === 6)) {
+          const names = { '6-6': 'جفت شیش', '5-5': 'جفت پنج', '3-3': 'جفت سه', '5-6': 'پنج و شیش' };
+          return { outcome: 'win', label: names[`${a}-${b}`] };
+        }
+        if ((a === 1 && b === 1) || (a === 2 && b === 2) || (a === 4 && b === 4) || (a === 1 && b === 2)) {
+          const names = { '1-1': 'جفت یک', '2-2': 'جفت دو', '4-4': 'جفت چهار', '1-2': 'یک و دو' };
+          return { outcome: 'loss', label: names[`${a}-${b}`] };
+        }
+        // Any other outcome -> دست جا (push & restart from scratch)
+        return { outcome: 'push', label: `${toFa(d1)} و ${toFa(d2)}` };
+      }
+
+      const initialRivals = (base = 200) => {
+        const b = Math.max(200, Math.round(base * 1.5));
+        return [
+          { id: 'reza',   name: 'حاجی رضا',  balance: b, stake: 0, color: '#e4bd5d', hat: '#4a1c2a' },
+          { id: 'masoud', name: 'آقا مسعود', balance: Math.round(b * 0.9), stake: 0, color: '#38bdf8', hat: '#1e3a5f' },
+          { id: 'farhad', name: 'داش فرهاد', balance: Math.round(b * 0.8), stake: 0, color: '#fb923c', hat: '#3b2314' }
+        ];
+      };
+
+      const idleDice = () => [
+        { x: 146, y: 214, z: 0, q: quatFromEuler(Math.PI + 0.22, -0.24, 0.14), val: 6, peakZ: 0 },
+        { x: 220, y: 214, z: 0, q: quatFromEuler(0.22, Math.PI / 2 - 0.22, -0.14), val: 5, peakZ: 0 }
+      ];
+
+      // =========================================================
+      // 3B. OFFLINE PERSISTENCE (localStorage + LZ-String UTF16)
+      // =========================================================
+      const STORAGE_KEY = 'behbood_pwa_lz_v1';
+
+      function saveGameState() {
+        try {
+          if (!state.gameStarted) {
+            localStorage.removeItem(STORAGE_KEY);
+            return;
+          }
+          // Save settled balances (if a round is mid-way, include active stakes back into safe snapshot)
+          const safeUserBal = state.userBalance + (state.phase === 'setup' ? 0 : state.userStake);
+          const safeRivals = state.rivals.map(r => ({
+            id: r.id,
+            balance: r.balance + (state.phase === 'setup' ? 0 : r.stake)
+          }));
+          const payload = {
+            v: 1,
+            gs: state.gameStarted,
+            si: state.shooterIndex,
+            ub: safeUserBal,
+            td: state.totalDeposited,
+            ss: state.selectedStake,
+            io: state.isSofrehOpen,
+            rc: state.rollsCount,
+            se: Sound.enabled,
+            rv: safeRivals,
+            hi: state.history.slice(0, 40)
+          };
+          const raw = JSON.stringify(payload);
+          const compressed = (typeof LZString !== 'undefined' && LZString.compressToUTF16)
+            ? 'LZ:' + LZString.compressToUTF16(raw)
+            : raw;
+          localStorage.setItem(STORAGE_KEY, compressed);
+        } catch (_) {}
+      }
+
+      function loadGameState() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return false;
+          const jsonStr = stored.startsWith('LZ:') && typeof LZString !== 'undefined' && LZString.decompressFromUTF16
+            ? LZString.decompressFromUTF16(stored.slice(3))
+            : stored;
+          if (!jsonStr) return false;
+          const p = JSON.parse(jsonStr);
+          if (!p || !p.gs) return false;
+          state.gameStarted = true;
+          state.phase = 'setup';
+          state.shooterIndex = typeof p.si === 'number' ? p.si : 0;
+          state.userBalance = Number(p.ub) || 0;
+          state.totalDeposited = Number(p.td) || state.userBalance;
+          state.selectedStake = Number(p.ss) || pickDefaultStake(state.userBalance);
+          state.isSofrehOpen = p.io !== false;
+          state.rollsCount = Number(p.rc) || 0;
+          state.history = Array.isArray(p.hi) ? p.hi : [];
+          if (typeof p.se === 'boolean') {
+            Sound.enabled = p.se;
+            els.soundIcon.textContent = Sound.enabled ? '🔊' : '🔇';
+          }
+          if (Array.isArray(p.rv)) {
+            state.rivals = initialRivals(state.totalDeposited || 200).map(r => {
+              const found = p.rv.find(x => x.id === r.id);
+              return found ? { ...r, balance: Number(found.balance) || r.balance, stake: 0 } : r;
+            });
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      const state = {
+        phase: 'setup', // 'setup' | 'awaiting_raise_match' | 'ready_to_throw' | 'rival_betting' | 'throwing'
+        gameStarted: false,
+        shooterIndex: 0, // 0 = User, 1 = حاجی رضا, 2 = آقا مسعود, 3 = داش فرهاد
+        userBalance: 0,
+        totalDeposited: 0,
+        selectedStake: 30,
+        userBetDraft: 10,
+        rivalSofrehRemaining: 0,
+        isSofrehOpen: true,
+        userStake: 0,
+        rivals: initialRivals(),
+        pendingRaise: null,
+        rollsCount: 0,
+        history: [],
+        charging: false,
+        chargeStart: 0,
+        chargePct: 0,
+        chargeRaf: null,
+        animRaf: null,
+        dice: idleDice(),
+        trails: [[], []],
+        ripples: []
+      };
+
+      // =========================================================
+      // 4. DOM ELEMENTS
+      // =========================================================
+      const els = {
+        userBalanceText: document.getElementById('userBalanceText'),
+        userNetText: document.getElementById('userNetText'),
+        rivalsBar: document.getElementById('rivalsBar'),
+        svgPotTotal: document.getElementById('svgPotTotal'),
+        svgPotBreakdown: document.getElementById('svgPotBreakdown'),
+        cashPilesLayer: document.getElementById('cashPilesLayer'),
+        ripplesLayer: document.getElementById('ripplesLayer'),
+        trailsLayer: document.getElementById('trailsLayer'),
+        diceShadowsLayer: document.getElementById('diceShadowsLayer'),
+        diceLayer: document.getElementById('diceLayer'),
+        shooterHand: document.getElementById('shooterHand'),
+        altDot1: document.getElementById('altDot1'),
+        altDot2: document.getElementById('altDot2'),
+        altPeakLine: document.getElementById('altPeakLine'),
+        altPeakText: document.getElementById('altPeakText'),
+        resultBanner: document.getElementById('resultBanner'),
+        dockSetup: document.getElementById('dockSetup'),
+        dockRaise: document.getElementById('dockRaise'),
+        dockThrow: document.getElementById('dockThrow'),
+        presetGrid: document.getElementById('presetGrid'),
+        btnStakeMinus: document.getElementById('btnStakeMinus'),
+        btnStakePlus: document.getElementById('btnStakePlus'),
+        selectedStakeText: document.getElementById('selectedStakeText'),
+        btnModeOpen: document.getElementById('btnModeOpen'),
+        btnModeClosed: document.getElementById('btnModeClosed'),
+        btnOpenSofreh: document.getElementById('btnOpenSofreh'),
+        raiseBoxTitle: document.getElementById('raiseBoxTitle'),
+        raiseBoxDesc: document.getElementById('raiseBoxDesc'),
+        btnMatchAndLock: document.getElementById('btnMatchAndLock'),
+        btnMatchKeepOpen: document.getElementById('btnMatchKeepOpen'),
+        powerFill: document.getElementById('powerFill'),
+        powerReadout: document.getElementById('powerReadout'),
+        btnThrowHold: document.getElementById('btnThrowHold'),
+        throwBtnLabel: document.getElementById('throwBtnLabel'),
+        btnQuickThrow: document.getElementById('btnQuickThrow'),
+        btnToggleCloseMid: document.getElementById('btnToggleCloseMid'),
+        btnOpenRules: document.getElementById('btnOpenRules'),
+        btnOpenHistory: document.getElementById('btnOpenHistory'),
+        historyCountDot: document.getElementById('historyCountDot'),
+        btnSound: document.getElementById('btnSound'),
+        soundIcon: document.getElementById('soundIcon'),
+        btnReset: document.getElementById('btnReset'),
+        rulesSheet: document.getElementById('rulesSheet'),
+        btnCloseRules: document.getElementById('btnCloseRules'),
+        winCombosList: document.getElementById('winCombosList'),
+        lossCombosList: document.getElementById('lossCombosList'),
+        inspectorSvg: document.getElementById('inspectorSvg'),
+        inspectorCaption: document.getElementById('inspectorCaption'),
+        historySheet: document.getElementById('historySheet'),
+        btnCloseHistory: document.getElementById('btnCloseHistory'),
+        roundCounterText: document.getElementById('roundCounterText'),
+        historyList: document.getElementById('historyList'),
+        btnHeaderBuy: document.getElementById('btnHeaderBuy'),
+        startModal: document.getElementById('startModal'),
+        startAmountInput: document.getElementById('startAmountInput'),
+        startQuickGrid: document.getElementById('startQuickGrid'),
+        startModalErr: document.getElementById('startModalErr'),
+        btnConfirmStart: document.getElementById('btnConfirmStart'),
+        buyModal: document.getElementById('buyModal'),
+        buyModalIcon: document.getElementById('buyModalIcon'),
+        buyModalTitle: document.getElementById('buyModalTitle'),
+        buyModalSub: document.getElementById('buyModalSub'),
+        buyAmountInput: document.getElementById('buyAmountInput'),
+        buyQuickGrid: document.getElementById('buyQuickGrid'),
+        buyModalErr: document.getElementById('buyModalErr'),
+        btnConfirmBuy: document.getElementById('btnConfirmBuy'),
+        btnCancelBuy: document.getElementById('btnCancelBuy'),
+        svgShooterName: document.getElementById('svgShooterName'),
+        dockRivalBet: document.getElementById('dockRivalBet'),
+        rivalBetTitle: document.getElementById('rivalBetTitle'),
+        rivalBetModeBadge: document.getElementById('rivalBetModeBadge'),
+        rivalBetChips: document.getElementById('rivalBetChips'),
+        btnUserBetMinus: document.getElementById('btnUserBetMinus'),
+        btnUserBetPlus: document.getElementById('btnUserBetPlus'),
+        userBetAmountText: document.getElementById('userBetAmountText'),
+        btnRaiseRival: document.getElementById('btnRaiseRival'),
+        btnConfirmUserBet: document.getElementById('btnConfirmUserBet'),
+        btnWatchRivalRoll: document.getElementById('btnWatchRivalRoll')
+      };
+
+      // =========================================================
+      // 5. RENDERING HELPERS
+      // =========================================================
+      function renderRulesLists() {
+        const wins = [
+          { d1: 6, d2: 6, name: 'جفت شیش' },
+          { d1: 5, d2: 5, name: 'جفت پنج' },
+          { d1: 3, d2: 3, name: 'جفت سه' },
+          { d1: 5, d2: 6, name: 'پنج و شیش' }
+        ];
+        const losses = [
+          { d1: 1, d2: 1, name: 'جفت یک' },
+          { d1: 2, d2: 2, name: 'جفت دو' },
+          { d1: 4, d2: 4, name: 'جفت چهار' },
+          { d1: 1, d2: 2, name: 'یک و دو' }
+        ];
+        const fill = (box, arr) => {
+          box.innerHTML = '';
+          for (const it of arr) {
+            const row = document.createElement('div');
+            row.className = 'combo-row';
+            const nm = document.createElement('span');
+            nm.textContent = it.name;
+            const pair = document.createElement('span');
+            pair.className = 'mini-pair';
+            pair.appendChild(createMiniDieSvg(it.d1, 18));
+            pair.appendChild(createMiniDieSvg(it.d2, 18));
+            row.appendChild(nm);
+            row.appendChild(pair);
+            box.appendChild(row);
+          }
+        };
+        fill(els.winCombosList, wins);
+        fill(els.lossCombosList, losses);
+      }
+
+      function getShooterRival() {
+        return state.shooterIndex > 0 ? state.rivals[state.shooterIndex - 1] : null;
+      }
+
+      function renderRivals() {
+        els.rivalsBar.innerHTML = '';
+        state.rivals.forEach((r, idx) => {
+          const isShooter = state.shooterIndex === idx + 1;
+          const card = document.createElement('div');
+          card.className = 'rival-pill' +
+            (isShooter ? ' is-shooter' : '') +
+            (r.stake > 0 ? ' active-bet' : '') +
+            (state.pendingRaise && state.pendingRaise.rivalId === r.id ? ' raising' : '');
+          card.innerHTML = `
+            ${isShooter ? '<span class="shooter-crown">👑 سفره‌دار</span>' : ''}
+            <svg class="rival-av" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="18" fill="${r.hat}" stroke="${r.color}" stroke-width="1.8"/>
+              <circle cx="20" cy="15.5" r="6.5" fill="#e5b899"/>
+              <path d="M9,33 C10,26 14,23 20,23 C26,23 30,26 31,33" fill="#1e1015"/>
+              <path d="M14,13 Q20,8 26,13" fill="#1f1518"/>
+            </svg>
+            <div class="rival-meta">
+              <div class="rival-nm">${r.name}</div>
+              <div class="rival-st ${r.stake === 0 ? 'idle' : ''}">
+                ${r.stake > 0 ? `${isShooter ? 'سفره ' : '+'}${formatShortM(r.stake)}` : formatShortM(r.balance)}
+              </div>
+            </div>
+            <div class="speech-pop" id="bubble-${r.id}"></div>
+          `;
+          els.rivalsBar.appendChild(card);
+        });
+      }
+
+      const bubbleTimers = {};
+      function showRivalSpeech(rivalId, text, ms = 2800) {
+        const b = document.getElementById(`bubble-${rivalId}`);
+        if (!b) return;
+        b.textContent = text;
+        b.classList.add('show');
+        clearTimeout(bubbleTimers[rivalId]);
+        bubbleTimers[rivalId] = setTimeout(() => b.classList.remove('show'), ms);
+      }
+
+      let bannerTimer = null;
+      function showBanner(text, kind = 'push', duration = 3400) {
+        els.resultBanner.textContent = text;
+        els.resultBanner.className = `toast-banner ${kind} show`;
+        clearTimeout(bannerTimer);
+        if (duration > 0) {
+          bannerTimer = setTimeout(() => els.resultBanner.classList.remove('show'), duration);
+        }
+      }
+
+      function renderCashPiles() {
+        els.cashPilesLayer.innerHTML = '';
+        const shooterRival = getShooterRival();
+        const rivalsTotal = state.rivals.reduce((s, r) => s + r.stake, 0);
+        const totalPot = state.userStake + rivalsTotal;
+
+        if (totalPot === 0) {
+          els.svgPotTotal.textContent = shooterRival
+            ? `سفره‌دار: ${shooterRival.name} (در حال چیدن...)`
+            : 'سفره خالی است — مبلغ را پهن کنید';
+          els.svgPotBreakdown.textContent = 'سهم سفره‌دار: ۰ | سهم حریفان: ۰';
+          return;
+        }
+
+        const shooterStake = shooterRival ? shooterRival.stake : state.userStake;
+        const challengersStake = totalPot - shooterStake;
+        const shooterLabel = shooterRival ? shooterRival.name : 'شما';
+
+        els.svgPotTotal.textContent = `روی سفره: ${formatM(totalPot)} تومان`;
+        els.svgPotBreakdown.textContent = `سفره‌دار (${shooterLabel}): ${formatShortM(shooterStake)} | بقیه: ${formatShortM(challengersStake)} | ${state.isSofrehOpen ? 'باز' : 'بسته'}`;
+
+        const drawStack = (x, y, amount, isGold, label) => {
+          const g = svgEl('g', { transform: `translate(${x}, ${y})` });
+          const count = Math.min(7, Math.max(1, Math.ceil(amount / 10)));
+          for (let i = 0; i < count; i++) {
+            const dy = -i * 3.8;
+            const rot = ((i % 2 === 0 ? 1 : -1) * (i * 1.5)).toFixed(1);
+            const b = svgEl('g', { transform: `translate(0, ${dy}) rotate(${rot})` });
+            b.appendChild(svgEl('rect', {
+              x: -24, y: -11, width: 48, height: 22, rx: 3,
+              fill: isGold ? 'url(#billGold)' : 'url(#billGreen)',
+              stroke: '#1b4332', 'stroke-width': 1
+            }));
+            b.appendChild(svgEl('rect', {
+              x: -6, y: -11, width: 12, height: 22,
+              fill: isGold ? '#78350f' : '#fef3c7', opacity: 0.85
+            }));
+            g.appendChild(b);
+          }
+          g.appendChild(svgEl('rect', {
+            x: -33, y: 15, width: 66, height: 16, rx: 8,
+            fill: 'rgba(12, 6, 8, 0.85)', stroke: isGold ? '#f59e0b' : '#34d399', 'stroke-width': 0.9
+          }));
+          const t = svgEl('text', {
+            x: 0, y: 26, 'text-anchor': 'middle',
+            fill: isGold ? '#fde68a' : '#a7f3d0', 'font-size': 8.5, 'font-weight': 800
+          });
+          t.textContent = label;
+          g.appendChild(t);
+          els.cashPilesLayer.appendChild(g);
+        };
+
+        if (shooterStake > 0) drawStack(292, 276, shooterStake, true, `${shooterLabel} ${formatShortM(shooterStake)}`);
+        if (challengersStake > 0) drawStack(74, 276, challengersStake, false, `بقیه ${formatShortM(challengersStake)}`);
+      }
+
+      function heightToGaugeY(zCm) {
+        const clamped = Math.max(0, Math.min(MAX_GAUGE_CM, zCm));
+        return 341 - (clamped / MAX_GAUGE_CM) * 312;
+      }
+
+      function renderSceneDice() {
+        els.diceLayer.innerHTML = '';
+        els.diceShadowsLayer.innerHTML = '';
+        els.trailsLayer.innerHTML = '';
+        els.ripplesLayer.innerHTML = '';
+
+        for (const rip of state.ripples) {
+          els.ripplesLayer.appendChild(svgEl('ellipse', {
+            cx: rip.x.toFixed(1), cy: rip.y.toFixed(1),
+            rx: rip.r.toFixed(1), ry: (rip.r * 0.55).toFixed(1),
+            fill: 'none', stroke: '#f9e29c', 'stroke-width': 1.5, opacity: rip.alpha.toFixed(2)
+          }));
+        }
+
+        state.trails.forEach((pts, idx) => {
+          if (pts.length < 2) return;
+          const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          els.trailsLayer.appendChild(svgEl('path', {
+            d, fill: 'none',
+            stroke: idx === 0 ? 'rgba(253, 224, 71, 0.48)' : 'rgba(110, 231, 183, 0.48)',
+            'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-dasharray': '4 4'
+          }));
+        });
+
+        const sorted = [0, 1].sort((a, b) => state.dice[a].z - state.dice[b].z);
+        for (const i of sorted) {
+          const die = state.dice[i];
+          const liftY = die.z * 0.92;
+          const sx = die.x;
+          const sy = die.y - liftY;
+          const size = 40 * (1 + (die.z / 180) * 0.56);
+
+          const shScale = 1 + (die.z / 160) * 0.45;
+          const shAlpha = Math.max(0.12, 0.45 - (die.z / 210) * 0.33);
+          els.diceShadowsLayer.appendChild(svgEl('ellipse', {
+            cx: (die.x + die.z * 0.1).toFixed(1),
+            cy: (die.y + 10 + die.z * 0.05).toFixed(1),
+            rx: (22 * shScale).toFixed(1),
+            ry: (11 * shScale).toFixed(1),
+            fill: '#050203',
+            opacity: shAlpha.toFixed(2)
+          }));
+
+          const g = svgEl('g');
+          render3DDieQuat(g, sx, sy, size, die.q);
+          els.diceLayer.appendChild(g);
+        }
+
+        els.altDot1.setAttribute('cy', heightToGaugeY(state.dice[0].z).toFixed(1));
+        els.altDot2.setAttribute('cy', heightToGaugeY(state.dice[1].z).toFixed(1));
+        const maxPeak = Math.round(Math.max(state.dice[0].peakZ, state.dice[1].peakZ));
+        if (maxPeak > 2) {
+          const py = heightToGaugeY(maxPeak);
+          els.altPeakLine.setAttribute('y1', py.toFixed(1));
+          els.altPeakLine.setAttribute('y2', py.toFixed(1));
+          els.altPeakLine.setAttribute('stroke', maxPeak >= HEAD_HEIGHT_CM ? '#34d399' : '#f87171');
+          els.altPeakLine.setAttribute('opacity', '0.95');
+          els.altPeakText.textContent = `${toFa(maxPeak)} سم`;
+          els.altPeakText.setAttribute('fill', maxPeak >= HEAD_HEIGHT_CM ? '#6ee7b7' : '#fca5a5');
+        }
+      }
+
+      function renderHistory() {
+        els.historyCountDot.textContent = toFa(state.rollsCount);
+        els.roundCounterText.textContent = toFa(state.rollsCount);
+        if (state.history.length === 0) {
+          els.historyList.innerHTML = '<div class="empty-msg">هنوز تاسی روی سفره نیفتاده است.</div>';
+          return;
+        }
+        els.historyList.innerHTML = '';
+        for (const item of state.history.slice(0, 25)) {
+          const row = document.createElement('div');
+          row.className = `hist-row ${item.outcome}`;
+          const left = document.createElement('div');
+          left.style.display = 'flex';
+          left.style.alignItems = 'center';
+          left.style.gap = '6px';
+          if (item.d1 && item.d2) {
+            left.appendChild(createMiniDieSvg(item.d1, 19));
+            left.appendChild(createMiniDieSvg(item.d2, 19));
+          }
+          const tx = document.createElement('span');
+          tx.style.fontWeight = '700';
+          tx.textContent = item.text;
+          left.appendChild(tx);
+
+          const right = document.createElement('span');
+          right.style.fontSize = '0.7rem';
+          right.style.color = '#baa79a';
+          right.textContent = `اوج ${toFa(item.peak)} سم`;
+
+          row.appendChild(left);
+          row.appendChild(right);
+          els.historyList.appendChild(row);
+        }
+      }
+
+      function syncUI() {
+        els.userBalanceText.textContent = formatM(state.userBalance);
+        const net = state.userBalance - state.totalDeposited;
+        els.userNetText.textContent = (net > 0 ? '+' : '') + formatShortM(net);
+        els.userNetText.className = 'net-tag' + (net > 0 ? ' pos' : net < 0 ? ' neg' : '');
+
+        if (state.userBalance > 0 && state.selectedStake > state.userBalance) {
+          state.selectedStake = state.userBalance;
+        }
+        els.selectedStakeText.textContent = formatM(state.selectedStake);
+        if (state.userBalance <= 0 && state.gameStarted && state.phase === 'setup') {
+          els.btnOpenSofreh.textContent = 'موجودی تمام شد — خرید اعتبار جدید';
+          els.btnOpenSofreh.disabled = false;
+        } else {
+          els.btnOpenSofreh.textContent = `پهن کردن سفره (${formatM(state.selectedStake)})`;
+          els.btnOpenSofreh.disabled = !state.gameStarted || state.phase !== 'setup' || state.userBalance < state.selectedStake || state.selectedStake <= 0;
+        }
+
+        els.presetGrid.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.classList.toggle('selected', Number(btn.dataset.amount) === state.selectedStake);
+        });
+        els.btnModeOpen.classList.toggle('active', state.isSofrehOpen);
+        els.btnModeClosed.classList.toggle('active', !state.isSofrehOpen);
+
+        // Update shooter figure name on SVG
+        const sr = getShooterRival();
+        els.svgShooterName.textContent = sr ? `سفره‌دار: ${sr.name} 👑` : 'صاحب سفره (شما) 👑';
+
+        // Switch active bottom thumb-dock section cleanly
+        els.dockSetup.style.display = (state.phase === 'setup' && state.shooterIndex === 0) ? 'block' : 'none';
+        els.dockRaise.style.display = state.phase === 'awaiting_raise_match' ? 'block' : 'none';
+        els.dockThrow.style.display = (state.phase === 'ready_to_throw' || state.phase === 'throwing') ? 'block' : 'none';
+        els.dockRivalBet.style.display = state.phase === 'rival_betting' ? 'block' : 'none';
+
+        if (state.phase === 'rival_betting' && sr) {
+          const maxUserBet = Math.min(state.userBalance, state.rivalSofrehRemaining);
+          if (state.userBetDraft > maxUserBet) state.userBetDraft = maxUserBet;
+          if (state.userBetDraft < 0) state.userBetDraft = 0;
+
+          els.rivalBetTitle.textContent = `سفره‌دار: ${sr.name} (مانده: ${formatShortM(state.rivalSofrehRemaining)})`;
+          els.rivalBetModeBadge.textContent = state.isSofrehOpen ? 'سفره باز' : 'سفره بسته';
+          els.userBetAmountText.textContent = formatM(state.userBetDraft);
+
+          const canRaise = state.isSofrehOpen && sr.balance >= 10 && state.userBalance >= (state.userBetDraft + 10);
+          els.btnRaiseRival.disabled = !canRaise;
+          els.btnRaiseRival.style.display = state.isSofrehOpen ? 'block' : 'none';
+
+          els.btnConfirmUserBet.disabled = state.userBetDraft <= 0;
+          els.btnConfirmUserBet.textContent = state.userBetDraft > 0
+            ? `ریختن ${formatShortM(state.userBetDraft)} و پرتاب حریف`
+            : 'مبلغی انتخاب کنید یا تماشا بزنید';
+        }
+
+        if (state.phase === 'awaiting_raise_match' && state.pendingRaise) {
+          const rival = state.rivals.find(r => r.id === state.pendingRaise.rivalId);
+          els.raiseBoxTitle.textContent = `${rival.name} سفره را ${formatM(state.pendingRaise.amount)} بالا برد!`;
+          els.raiseBoxDesc.textContent = `سفره باز است؛ شما باید ${formatM(state.pendingRaise.amount)} اضافه کنید تا هم‌پا شوید.`;
+          els.btnMatchAndLock.textContent = `هم‌پا (+${formatShortM(state.pendingRaise.amount)}) و بستن`;
+          els.btnMatchKeepOpen.textContent = `هم‌پا (+${formatShortM(state.pendingRaise.amount)}) و باز`;
+        }
+
+        const canThrow = state.phase === 'ready_to_throw';
+        els.btnThrowHold.disabled = !canThrow;
+        els.btnQuickThrow.disabled = !canThrow;
+        els.throwBtnLabel.textContent = state.phase === 'throwing'
+          ? 'تاس‌ها در هوا هستند...'
+          : 'نگه دارید و رها کنید (بالای سر)';
+        els.btnToggleCloseMid.style.display = (canThrow && state.isSofrehOpen) ? 'block' : 'none';
+
+        renderRivals();
+        renderCashPiles();
+        renderHistory();
+        saveGameState();
+      }
+
+      // =========================================================
+      // 6. SOFREH BETTING & OPEN RAISE LOGIC
+      // =========================================================
+      function openSofreh() {
+        if (!state.gameStarted || state.phase !== 'setup') return;
+        if (state.userBalance <= 0) {
+          openBuyModal(true);
+          return;
+        }
+        const stake = state.selectedStake;
+        if (stake <= 0 || stake > state.userBalance) {
+          showBanner('موجودی شما برای این مبلغ کافی نیست!', 'loss', 2400);
+          return;
+        }
+
+        const totalRivalBal = state.rivals.reduce((s, r) => s + r.balance, 0);
+        if (totalRivalBal < stake) {
+          state.rivals.forEach(r => { r.balance += 100; });
+        }
+
+        Sound.playCash();
+        state.userBalance -= stake;
+        state.userStake = stake;
+
+        let remaining = stake;
+        const shuffled = [...state.rivals].sort(() => Math.random() - 0.5);
+        const contributors = Math.random() < 0.35 ? 1 : (Math.random() < 0.65 ? 2 : 3);
+
+        for (let i = 0; i < shuffled.length && remaining > 0; i++) {
+          const r = shuffled[i];
+          if (r.balance <= 0) continue;
+          let share;
+          if (i === contributors - 1 || i === shuffled.length - 1) {
+            share = Math.min(remaining, r.balance);
+          } else {
+            const ideal = Math.max(5, Math.round((remaining / (contributors - i)) / 5) * 5);
+            share = Math.min(remaining, r.balance, ideal);
+          }
+          if (share > 0) {
+            r.balance -= share;
+            r.stake += share;
+            remaining -= share;
+          }
+        }
+        for (const r of state.rivals) {
+          if (remaining <= 0) break;
+          const add = Math.min(remaining, r.balance);
+          r.balance -= add;
+          r.stake += add;
+          remaining -= add;
+        }
+
+        state.phase = 'ready_to_throw';
+        syncUI();
+
+        state.rivals.forEach(r => {
+          if (r.stake > 0) showRivalSpeech(r.id, `${formatShortM(r.stake)} ریختم!`, 2400);
+        });
+
+        if (state.isSofrehOpen && state.userBalance >= 5) {
+          setTimeout(() => {
+            if (state.phase === 'ready_to_throw' && state.isSofrehOpen) triggerRivalRaise();
+          }, 850);
+        }
+      }
+
+      function triggerRivalRaise() {
+        const eligible = state.rivals.filter(r => r.balance >= 5);
+        if (eligible.length === 0 || state.userBalance < 5) return;
+        const raiser = eligible[Math.floor(Math.random() * eligible.length)];
+        const opts = [5, 10, 15, 20].filter(a => a <= raiser.balance && a <= state.userBalance);
+        if (opts.length === 0) return;
+
+        const raiseAmt = opts.includes(10) && Math.random() < 0.65
+          ? 10
+          : opts[Math.floor(Math.random() * opts.length)];
+
+        raiser.balance -= raiseAmt;
+        raiser.stake += raiseAmt;
+        state.pendingRaise = { rivalId: raiser.id, amount: raiseAmt };
+        state.phase = 'awaiting_raise_match';
+        Sound.playCash();
+        syncUI();
+        showRivalSpeech(raiser.id, `${formatShortM(raiseAmt)} بردم بالا!`, 3600);
+        showBanner(`${raiser.name} سفره را ${formatM(raiseAmt)} بالا برد!`, 'push', 3000);
+      }
+
+      function matchPendingRaise(closeAfter) {
+        if (state.phase !== 'awaiting_raise_match' || !state.pendingRaise) return;
+        const amt = state.pendingRaise.amount;
+        if (state.userBalance < amt) {
+          showBanner('موجودی کافی برای هم‌پا شدن ندارید!', 'loss', 2400);
+          return;
+        }
+        Sound.playCash();
+        state.userBalance -= amt;
+        state.userStake += amt;
+        state.pendingRaise = null;
+        if (closeAfter) state.isSofrehOpen = false;
+        state.phase = 'ready_to_throw';
+        syncUI();
+        showBanner(
+          closeAfter ? `هم‌پا شدید (+${formatShortM(amt)}) و سفره بسته شد!` : `هم‌پا شدید (+${formatShortM(amt)}) — حالا تاس بیندازید!`,
+          'push', 2200
+        );
+      }
+
+      // =========================================================
+      // 6B. AI RIVAL AS SOFREH-DAR (WHEN TURN ROTATES ON دست جا)
+      // =========================================================
+      function beginRivalSofrehTurn() {
+        const sr = getShooterRival();
+        if (!sr) {
+          state.phase = 'setup';
+          syncUI();
+          return;
+        }
+
+        // Top up AI if low so table stays lively
+        if (sr.balance < 15) sr.balance += 150;
+        const refCap = Math.max(15, Math.min(sr.balance, Math.max(30, state.userBalance)));
+        const presets = [10, 15, 20, 30, 40, 50].filter(v => v <= refCap && v <= sr.balance);
+        const aiStake = presets.length > 0 ? presets[Math.floor(Math.random() * presets.length)] : Math.min(10, sr.balance);
+
+        state.isSofrehOpen = Math.random() < 0.6;
+        sr.balance -= aiStake;
+        sr.stake = aiStake;
+        state.userStake = 0;
+
+        // Other AI rivals may fill part of the sofreh, leaving room for the user!
+        let remaining = aiStake;
+        const otherRivals = state.rivals.filter(r => r.id !== sr.id);
+        const reserveForUser = Math.min(remaining, Math.max(5, Math.round((remaining * 0.55) / 5) * 5));
+        let aiPool = remaining - reserveForUser;
+
+        for (const r of otherRivals) {
+          if (aiPool <= 0) break;
+          if (r.balance < 5) r.balance += 100;
+          const share = Math.min(aiPool, r.balance, Math.max(5, Math.round((aiPool * 0.6) / 5) * 5));
+          if (share > 0) {
+            r.balance -= share;
+            r.stake += share;
+            aiPool -= share;
+            remaining -= share;
+          }
+        }
+
+        state.rivalSofrehRemaining = remaining;
+        state.userBetDraft = Math.min(state.userBalance, remaining);
+        state.phase = 'rival_betting';
+        Sound.playCash();
+        syncUI();
+
+        showRivalSpeech(sr.id, `${formatShortM(aiStake)} ${state.isSofrehOpen ? 'سفره باز' : 'سفره بسته'} پهن کردم!`, 3200);
+        showBanner(`نوبت سفره‌داری ${sr.name} است — می‌توانید روی سفره بریزید!`, 'push', 3000);
+      }
+
+      function userRaiseRivalSofreh() {
+        const sr = getShooterRival();
+        if (state.phase !== 'rival_betting' || !sr || !state.isSofrehOpen) return;
+        const raiseAmt = 10;
+        if (sr.balance < raiseAmt || state.userBalance < (state.userBetDraft + raiseAmt)) return;
+
+        // AI سفره‌دار must match your raise!
+        sr.balance -= raiseAmt;
+        sr.stake += raiseAmt;
+        state.rivalSofrehRemaining += raiseAmt;
+        state.userBetDraft = Math.min(state.userBalance, state.userBetDraft + raiseAmt);
+        Sound.playCash();
+        syncUI();
+        showRivalSpeech(sr.id, `باشه! منم ${formatShortM(raiseAmt)} گذاشتم رو سفره!`, 2800);
+        showBanner(`سفره ${sr.name} را ${formatM(raiseAmt)} بالا بردید و هم‌پا شد!`, 'push', 2600);
+      }
+
+      function confirmUserBetAndRoll(betAmount) {
+        const sr = getShooterRival();
+        if (state.phase !== 'rival_betting' || !sr) return;
+        const actualBet = Math.max(0, Math.min(betAmount, state.userBalance, state.rivalSofrehRemaining));
+        if (actualBet > 0) {
+          state.userBalance -= actualBet;
+          state.userStake = actualBet;
+          state.rivalSofrehRemaining -= actualBet;
+          Sound.playCash();
+        }
+
+        // Fill any remaining portion of AI's sofreh from other rivals so the pot is fully matched
+        let rem = state.rivalSofrehRemaining;
+        const otherRivals = state.rivals.filter(r => r.id !== sr.id);
+        for (const r of otherRivals) {
+          if (rem <= 0) break;
+          if (r.balance < rem) r.balance += rem + 50;
+          r.balance -= rem;
+          r.stake += rem;
+          rem = 0;
+        }
+        state.rivalSofrehRemaining = 0;
+        state.phase = 'ready_to_throw';
+        syncUI();
+
+        // AI Shooter performs overhead throw after a short dramatic beat
+        showRivalSpeech(sr.id, 'بسم‌الله! تاس بالا رفت...', 2200);
+        setTimeout(() => {
+          launchDice(70 + Math.random() * 24);
+        }, 550);
+      }
+
+      // =========================================================
+      // 7. OVERHEAD 3D DICE PHYSICS SIMULATION
+      // =========================================================
+      function startCharge() {
+        if (state.phase !== 'ready_to_throw' || state.charging) return;
+        Sound.init();
+        state.charging = true;
+        state.chargeStart = performance.now();
+        state.chargePct = 0;
+        els.btnThrowHold.classList.add('charging');
+        els.throwBtnLabel.textContent = 'رها کنید!';
+
+        const tick = (now) => {
+          if (!state.charging) return;
+          const elapsed = now - state.chargeStart;
+          const cycle = (elapsed % 1500) / 1500;
+          const pct = cycle <= 0.65 ? (cycle / 0.65) * 100 : (1 - (cycle - 0.65) / 0.35) * 100;
+          state.chargePct = Math.max(8, Math.min(100, pct));
+          els.powerFill.style.width = `${state.chargePct.toFixed(1)}%`;
+
+          const estCm = Math.round(35 + (state.chargePct / 100) * 155);
+          if (estCm >= HEAD_HEIGHT_CM) {
+            els.powerReadout.textContent = `بالای سر (~${toFa(estCm)})`;
+            els.powerReadout.style.color = '#6ee7b7';
+          } else {
+            els.powerReadout.textContent = `کوتاه (~${toFa(estCm)})`;
+            els.powerReadout.style.color = '#fca5a5';
+          }
+          state.chargeRaf = requestAnimationFrame(tick);
+        };
+        state.chargeRaf = requestAnimationFrame(tick);
+      }
+
+      function releaseCharge() {
+        if (!state.charging) return;
+        state.charging = false;
+        cancelAnimationFrame(state.chargeRaf);
+        els.btnThrowHold.classList.remove('charging');
+        const elapsed = performance.now() - state.chargeStart;
+        const power = elapsed < 140 ? (68 + Math.random() * 24) : state.chargePct;
+        launchDice(power);
+      }
+
+      function launchDice(powerPct) {
+        if (state.phase !== 'ready_to_throw') return;
+        cancelAnimationFrame(state.animRaf);
+
+        state.phase = 'throwing';
+        state.trails = [[], []];
+        state.ripples = [];
+        syncUI();
+        Sound.playWhoosh();
+
+        els.shooterHand.setAttribute('transform', 'translate(24, -42)');
+        setTimeout(() => els.shooterHand.setAttribute('transform', 'translate(28, -10)'), 260);
+
+        // TRUE PHYSICS-DRIVEN 3D RIGID-BODY SIMULATION (NO PRE-SELECTED OUTCOME!)
+        const desiredPeak = 32 + (powerPct / 100) * 158;
+        const g = 540;
+        const halfSide = 9.5;
+        const invInertia = 1.5 / (halfSide * halfSide);
+        const z0 = 18;
+
+        const simDice = [0, 1].map((idx) => {
+          const peak = Math.max(28, desiredPeak + (cryptoRand() - 0.5) * 10);
+          const vz = Math.sqrt(2 * g * Math.max(10, peak - z0));
+          const startX = 205 + (idx === 0 ? -12 : 12);
+          const startY = 362;
+          const landX = 148 + idx * 72 + (cryptoRand() - 0.5) * 44;
+          const landY = 200 + (cryptoRand() - 0.5) * 56;
+          const tFlight = (vz + Math.sqrt(vz * vz + 2 * g * z0)) / g;
+
+          const spinAxis = [cryptoRand() - 0.5, cryptoRand() - 0.5, cryptoRand() - 0.5];
+          const sLen = Math.hypot(spinAxis[0], spinAxis[1], spinAxis[2]) || 1;
+          const spinMag = 11 + cryptoRand() * 11;
+
+          return {
+            x: startX, y: startY, z: z0,
+            vx: (landX - startX) / (tFlight * 1.15),
+            vy: (landY - startY) / (tFlight * 1.15),
+            vz,
+            q: randomUniformQuat(),
+            wx: (spinAxis[0] / sLen) * spinMag,
+            wy: (spinAxis[1] / sLen) * spinMag,
+            wz: (spinAxis[2] / sLen) * spinMag,
+            val: 1,
+            bounces: 0,
+            restTimer: 0,
+            settled: false,
+            peakZ: z0
+          };
+        });
+
+        const animStart = performance.now();
+        let lastTime = animStart;
+        let clackCooldown = 0;
+        let bounceSoundCooldown = [0, 0];
+
+        function snapQuatFlatToCurrentTop(q) {
+          const topFace = readTopFaceFromQuat(q);
+          const rn = quatRotate(q, topFace.n);
+          const cx = rn[1], cy = -rn[0], cz = 0;
+          const sinA = Math.hypot(cx, cy);
+          if (sinA < 1e-5) return q;
+          const angle = Math.atan2(sinA, Math.max(-1, Math.min(1, rn[2])));
+          const corr = quatFromAxisAngle(cx, cy, cz, angle);
+          return quatNorm(quatMul(corr, q));
+        }
+
+        const step = (now) => {
+          const dt = Math.min(0.032, Math.max(0.004, (now - lastTime) / 1000));
+          const elapsedTotal = (now - animStart) / 1000;
+          lastTime = now;
+          clackCooldown = Math.max(0, clackCooldown - dt);
+          bounceSoundCooldown[0] = Math.max(0, bounceSoundCooldown[0] - dt);
+          bounceSoundCooldown[1] = Math.max(0, bounceSoundCooldown[1] - dt);
+
+          state.ripples = state.ripples
+            .map(r => ({ ...r, r: r.r + 65 * dt, alpha: r.alpha - 1.6 * dt }))
+            .filter(r => r.alpha > 0.02);
+
+          const substeps = 4;
+          const subDt = dt / substeps;
+
+          for (let s = 0; s < substeps; s++) {
+            for (let i = 0; i < 2; i++) {
+              const d = simDice[i];
+              if (d.settled) continue;
+
+              d.vz -= g * subDt;
+              d.x += d.vx * subDt;
+              d.y += d.vy * subDt;
+              d.z += d.vz * subDt;
+              if (d.z > d.peakZ) d.peakZ = d.z;
+
+              const dq = quatMul([0, d.wx, d.wy, d.wz], d.q);
+              d.q = quatNorm([
+                d.q[0] + 0.5 * dq[0] * subDt,
+                d.q[1] + 0.5 * dq[1] * subDt,
+                d.q[2] + 0.5 * dq[2] * subDt,
+                d.q[3] + 0.5 * dq[3] * subDt
+              ]);
+
+              if (d.x < 64) { d.x = 64; d.vx = Math.abs(d.vx) * 0.58; d.wy += d.vx * 0.03; }
+              if (d.x > 304) { d.x = 304; d.vx = -Math.abs(d.vx) * 0.58; d.wy += d.vx * 0.03; }
+              if (d.y < 110) { d.y = 110; d.vy = Math.abs(d.vy) * 0.58; d.wx -= d.vy * 0.03; }
+              if (d.y > 318) { d.y = 318; d.vy = -Math.abs(d.vy) * 0.58; d.wx -= d.vy * 0.03; }
+
+              let minCornerZ = Infinity;
+              let contactSum = [0, 0, 0];
+              let contactCount = 0;
+              for (let c = 0; c < 8; c++) {
+                const loc = [CUBE_CORNERS[c][0] * halfSide, CUBE_CORNERS[c][1] * halfSide, CUBE_CORNERS[c][2] * halfSide];
+                const r = quatRotate(d.q, loc);
+                const cz = d.z + r[2];
+                if (cz < minCornerZ) minCornerZ = cz;
+                if (cz <= 0.6) {
+                  contactSum[0] += r[0];
+                  contactSum[1] += r[1];
+                  contactSum[2] += r[2];
+                  contactCount++;
+                }
+              }
+
+              if (minCornerZ < 0) {
+                d.z -= minCornerZ;
+                const r = contactCount > 0
+                  ? [contactSum[0] / contactCount, contactSum[1] / contactCount, contactSum[2] / contactCount]
+                  : [0, 0, -halfSide];
+
+                const vcx = d.vx + (d.wy * r[2] - d.wz * r[1]);
+                const vcy = d.vy + (d.wz * r[0] - d.wx * r[2]);
+                const vcz = d.vz + (d.wx * r[1] - d.wy * r[0]);
+
+                if (vcz < -4) {
+                  const restitution = Math.abs(vcz) > 70 ? 0.42 : 0.14;
+                  const rxn = [r[1], -r[0], 0];
+                  const denom = 1 + (rxn[0]*rxn[0] + rxn[1]*rxn[1]) * invInertia;
+                  const jn = -(1 + restitution) * vcz / denom;
+
+                  d.vz += jn;
+                  d.wx += rxn[0] * jn * invInertia;
+                  d.wy += rxn[1] * jn * invInertia;
+
+                  const mu = 0.42;
+                  const vtMag = Math.hypot(vcx, vcy);
+                  if (vtMag > 0.5) {
+                    const jt = Math.min(mu * jn, vtMag * 0.45);
+                    const jtx = -(vcx / vtMag) * jt;
+                    const jty = -(vcy / vtMag) * jt;
+                    d.vx += jtx;
+                    d.vy += jty;
+                    d.wx += (-r[2] * jty) * invInertia;
+                    d.wy += (r[2] * jtx) * invInertia;
+                    d.wz += (r[0] * jty - r[1] * jtx) * invInertia;
+                  }
+
+                  if (Math.abs(vcz) > 55 && bounceSoundCooldown[i] <= 0) {
+                    d.bounces++;
+                    Sound.playBounce(Math.abs(vcz) / 360);
+                    state.ripples.push({ x: d.x, y: d.y + 8, r: 9, alpha: 0.72 });
+                    bounceSoundCooldown[i] = 0.08;
+                  }
+                } else {
+                  if (d.vz < 0) d.vz = 0;
+                }
+
+                const topFace = readTopFaceFromQuat(d.q);
+                const rn = quatRotate(d.q, topFace.n);
+                const torqueGain = 26;
+                d.wx += rn[1] * torqueGain * subDt;
+                d.wy += -rn[0] * torqueGain * subDt;
+
+                const damp = Math.exp(-5.2 * subDt);
+                d.vx *= damp;
+                d.vy *= damp;
+                d.wx *= damp;
+                d.wy *= damp;
+                d.wz *= Math.exp(-6.5 * subDt);
+
+                const linSpeed = Math.hypot(d.vx, d.vy, d.vz);
+                const angSpeed = Math.hypot(d.wx, d.wy, d.wz);
+                if (linSpeed < 10 && angSpeed < 0.7 && rn[2] > 0.96) {
+                  d.restTimer += subDt;
+                  if (d.restTimer > 0.14) {
+                    d.q = snapQuatFlatToCurrentTop(d.q);
+                    d.z = halfSide;
+                    d.vx = d.vy = d.vz = 0;
+                    d.wx = d.wy = d.wz = 0;
+                    d.val = readTopFaceFromQuat(d.q).val;
+                    d.settled = true;
+                  }
+                } else {
+                  d.restTimer = 0;
+                }
+              }
+            }
+
+            const dx = simDice[1].x - simDice[0].x;
+            const dy = simDice[1].y - simDice[0].y;
+            const dz = simDice[1].z - simDice[0].z;
+            const dist = Math.hypot(dx, dy, dz);
+            const minDist = 44;
+            if (dist > 0.1 && dist < minDist) {
+              const nx = dx / dist, ny = dy / dist, nz = dz / dist;
+              const overlap = (minDist - dist) * 0.52;
+              simDice[0].x -= nx * overlap; simDice[0].y -= ny * overlap;
+              simDice[1].x += nx * overlap; simDice[1].y += ny * overlap;
+              const rvx = simDice[1].vx - simDice[0].vx;
+              const rvy = simDice[1].vy - simDice[0].vy;
+              const rvz = simDice[1].vz - simDice[0].vz;
+              const vn = rvx * nx + rvy * ny + rvz * nz;
+              if (vn < 0) {
+                const imp = -0.82 * vn;
+                simDice[0].vx -= imp * nx; simDice[0].vy -= imp * ny; simDice[0].vz -= imp * nz;
+                simDice[1].vx += imp * nx; simDice[1].vy += imp * ny; simDice[1].vz += imp * nz;
+                simDice[0].wz += (nx * rvy - ny * rvx) * 0.025;
+                simDice[1].wz -= (nx * rvy - ny * rvx) * 0.025;
+                if (clackCooldown <= 0) { Sound.playClack(); clackCooldown = 0.2; }
+              }
+            }
+          }
+
+          for (let i = 0; i < 2; i++) {
+            const d = simDice[i];
+            if (d.bounces === 0 && d.z > 25) {
+              state.trails[i].push({ x: d.x, y: d.y - d.z * 0.92 });
+              if (state.trails[i].length > 24) state.trails[i].shift();
+            }
+          }
+
+          let allSettled = simDice[0].settled && simDice[1].settled;
+
+          if (elapsedTotal > 3.8 && !allSettled) {
+            simDice.forEach(d => {
+              d.q = snapQuatFlatToCurrentTop(d.q);
+              d.z = halfSide;
+              d.vx = d.vy = d.vz = 0;
+              d.wx = d.wy = d.wz = 0;
+              d.val = readTopFaceFromQuat(d.q).val;
+              d.settled = true;
+            });
+            allSettled = true;
+          }
+
+          state.dice = simDice.map(d => ({
+            x: d.x, y: d.y, z: Math.max(0, d.z - halfSide), q: d.q, val: d.val, peakZ: d.peakZ
+          }));
+          renderSceneDice();
+
+          if (!allSettled) {
+            state.animRaf = requestAnimationFrame(step);
+          } else {
+            simDice[0].val = readTopFaceFromQuat(simDice[0].q).val;
+            simDice[1].val = readTopFaceFromQuat(simDice[1].q).val;
+            finishRoll(simDice);
+          }
+        };
+
+        state.animRaf = requestAnimationFrame(step);
+      }
+
+      function finishRoll(simDice) {
+        const minPeak = Math.round(Math.min(simDice[0].peakZ, simDice[1].peakZ));
+        const maxPeak = Math.round(Math.max(simDice[0].peakZ, simDice[1].peakZ));
+        const d1 = simDice[0].val;
+        const d2 = simDice[1].val;
+
+        els.powerFill.style.width = '0%';
+        els.powerReadout.textContent = 'آماده پرتاب';
+        els.powerReadout.style.color = '#f9e29c';
+
+        if (minPeak < HEAD_HEIGHT_CM) {
+          Sound.playFoul();
+          state.rollsCount++;
+          state.history.unshift({
+            d1, d2, outcome: 'foul', peak: minPeak,
+            text: `خطای ارتفاع (${toFa(minPeak)} سم) — پرتاب مجدد`
+          });
+          showBanner(`خطای پرتاب! زیر خط سر (${toFa(minPeak)} سم) بود — دوباره بیندازید`, 'foul', 3600);
+          state.phase = 'ready_to_throw';
+          syncUI();
+          return;
+        }
+
+        state.rollsCount++;
+        const res = evaluateRoll(d1, d2);
+        const shooterRival = getShooterRival();
+        const rivalsTotal = state.rivals.reduce((s, r) => s + r.stake, 0);
+        const totalPot = state.userStake + rivalsTotal;
+
+        if (!shooterRival) {
+          // === USER IS SOFREH-DAR ===
+          if (res.outcome === 'win') {
+            Sound.playWin();
+            state.userBalance += totalPot;
+            state.history.unshift({
+              d1, d2, outcome: 'win', peak: maxPeak,
+              text: `برد شما با ${res.label} (+${formatShortM(rivalsTotal)})`
+            });
+            showBanner(`بردید! ${res.label} آمد — کل ${formatM(totalPot)} مال شما شد!`, 'win', 4200);
+            const sp = state.rivals[Math.floor(Math.random() * state.rivals.length)];
+            showRivalSpeech(sp.id, 'عجب دست خوش‌شانسی!', 2800);
+            clearSofrehAfterRound(false);
+          } else if (res.outcome === 'loss') {
+            Sound.playLoss();
+            state.rivals.forEach(r => {
+              if (r.stake > 0) {
+                const share = Math.round((r.stake / rivalsTotal) * state.userStake);
+                r.balance += r.stake + share;
+              }
+            });
+            const nextIdx = (state.shooterIndex + 1) % 4;
+            const nextName = nextIdx === 0 ? 'شما' : state.rivals[nextIdx - 1].name;
+            state.history.unshift({
+              d1, d2, outcome: 'loss', peak: maxPeak,
+              text: `باخت شما (${res.label}) −${formatShortM(state.userStake)} | سفره‌دار: ${nextName}`
+            });
+            showBanner(`باختید! ${res.label} آمد — نوبت سفره‌داری به ${nextName} رسید`, 'loss', 4200);
+            const w = state.rivals.find(r => r.stake > 0) || state.rivals[0];
+            showRivalSpeech(w.id, 'سفره رو جمع کردیم! نوبت نفر بعد!', 2800);
+            clearSofrehAfterRound(true);
+          } else {
+            // دست جا شد! هیچ پولی جابه‌جا نمی‌شود و همان سفره‌دار دوباره تکرار می‌کند
+            Sound.playPush();
+            state.userBalance += state.userStake;
+            state.rivals.forEach(r => { r.balance += r.stake; });
+            state.history.unshift({
+              d1, d2, outcome: 'push', peak: maxPeak,
+              text: `دست جا شد (${res.label}) — برگشت پول و تکرار`
+            });
+            showBanner(`دست جا شد! (${res.label}) — پولی جابه‌جا نشد، دوباره تکرار کنید`, 'push', 3800);
+            const sp = state.rivals[Math.floor(Math.random() * state.rivals.length)];
+            showRivalSpeech(sp.id, 'دست جا شد، دوباره بنداز!', 2600);
+            clearSofrehAfterRound(false);
+          }
+        } else {
+          // === AI RIVAL IS SOFREH-DAR ===
+          const challengersTotal = totalPot - shooterRival.stake;
+          if (res.outcome === 'win') {
+            // AI سفره‌دار won!
+            shooterRival.balance += totalPot;
+            if (state.userStake > 0) {
+              Sound.playLoss();
+              state.history.unshift({
+                d1, d2, outcome: 'loss', peak: maxPeak,
+                text: `${shooterRival.name} برد (${res.label}) — باخت شما −${formatShortM(state.userStake)}`
+              });
+              showBanner(`${shooterRival.name} با ${res.label} برد! −${formatM(state.userStake)} از دست رفت`, 'loss', 4000);
+            } else {
+              Sound.playPush();
+              state.history.unshift({
+                d1, d2, outcome: 'push', peak: maxPeak,
+                text: `${shooterRival.name} برد (${res.label}) — شما تماشاچی بودید`
+              });
+              showBanner(`${shooterRival.name} با ${res.label} سفره را برد!`, 'push', 3400);
+            }
+            showRivalSpeech(shooterRival.id, 'بردم! کل سفره مال منه!', 2800);
+            clearSofrehAfterRound(false);
+          } else if (res.outcome === 'loss') {
+            // AI سفره‌دار lost! Challengers win proportional share of AI's stake
+            let userWonProfit = 0;
+            if (state.userStake > 0 && challengersTotal > 0) {
+              userWonProfit = Math.round((state.userStake / challengersTotal) * shooterRival.stake);
+              state.userBalance += state.userStake + userWonProfit;
+            }
+            state.rivals.forEach(r => {
+              if (r.id !== shooterRival.id && r.stake > 0 && challengersTotal > 0) {
+                r.balance += r.stake + Math.round((r.stake / challengersTotal) * shooterRival.stake);
+              }
+            });
+            if (state.userStake > 0) {
+              Sound.playWin();
+              state.history.unshift({
+                d1, d2, outcome: 'win', peak: maxPeak,
+                text: `${shooterRival.name} باخت (${res.label}) — برد شما +${formatShortM(userWonProfit)}`
+              });
+              showBanner(`${shooterRival.name} با ${res.label} باخت! شما +${formatM(userWonProfit)} بردید!`, 'win', 4200);
+            } else {
+              Sound.playPush();
+              state.history.unshift({
+                d1, d2, outcome: 'push', peak: maxPeak,
+                text: `${shooterRival.name} باخت (${res.label}) — شما تماشاچی بودید`
+              });
+              showBanner(`${shooterRival.name} با ${res.label} باخت!`, 'push', 3400);
+            }
+            const nextIdx = (state.shooterIndex + 1) % 4;
+            const nextName = nextIdx === 0 ? 'شما' : state.rivals[nextIdx - 1].name;
+            showRivalSpeech(shooterRival.id, `باختم! سفره رسید به ${nextName}`, 2800);
+            clearSofrehAfterRound(true);
+          } else {
+            // دست جا شد! هیچ پولی جابه‌جا نمی‌شود و همان سفره‌دار دوباره تکرار می‌کند
+            Sound.playPush();
+            state.userBalance += state.userStake;
+            state.rivals.forEach(r => { r.balance += r.stake; });
+            state.history.unshift({
+              d1, d2, outcome: 'push', peak: maxPeak,
+              text: `دست جا شد (${res.label}) — تکرار توسط ${shooterRival.name}`
+            });
+            showBanner(`دست جا شد! (${res.label}) — پولی جابه‌جا نشد، ${shooterRival.name} دوباره می‌چیند`, 'push', 3800);
+            showRivalSpeech(shooterRival.id, 'دست جا شد، دوباره می‌چینم!', 2600);
+            clearSofrehAfterRound(false);
+          }
+        }
+      }
+
+      function clearSofrehAfterRound(rotateShooter = false) {
+        state.userStake = 0;
+        state.rivals.forEach(r => { r.stake = 0; });
+        state.pendingRaise = null;
+        state.rivalSofrehRemaining = 0;
+
+        if (rotateShooter) {
+          state.shooterIndex = (state.shooterIndex + 1) % 4;
+        }
+
+        state.phase = 'setup';
+
+        if (state.userBalance <= 0) {
+          state.userBalance = 0;
+          state.selectedStake = 0;
+          syncUI();
+          setTimeout(() => {
+            if (state.userBalance <= 0 && state.phase === 'setup') {
+              openBuyModal(true);
+            }
+          }, 950);
+          return;
+        }
+
+        if (state.selectedStake > state.userBalance || state.selectedStake <= 0) {
+          state.selectedStake = pickDefaultStake(state.userBalance);
+        }
+
+        syncUI();
+
+        // If next/current shooter is an AI rival, start their sofreh turn smoothly
+        if (state.shooterIndex > 0) {
+          setTimeout(() => {
+            if (state.gameStarted && state.phase === 'setup' && state.shooterIndex > 0 && state.userBalance > 0) {
+              beginRivalSofrehTurn();
+            }
+          }, 1250);
+        }
+      }
+
+      // =========================================================
+      // 7B. START BUY-IN & OUT-OF-MONEY PURCHASE FLOW
+      // =========================================================
+      function pickDefaultStake(bal) {
+        if (bal >= 30) return 30;
+        if (bal >= 10) return Math.floor(bal / 5) * 5;
+        return Math.max(1, bal);
+      }
+
+      function startGameWithAmount(amount) {
+        Sound.init();
+        Sound.playCash();
+        state.gameStarted = true;
+        state.shooterIndex = 0;
+        state.phase = 'setup';
+        state.userBalance = amount;
+        state.totalDeposited = amount;
+        state.selectedStake = pickDefaultStake(amount);
+        state.userStake = 0;
+        state.rivals = initialRivals(amount);
+        state.pendingRaise = null;
+        state.rollsCount = 0;
+        state.history = [];
+        state.trails = [[], []];
+        state.ripples = [];
+        state.dice = idleDice();
+        els.altPeakLine.setAttribute('opacity', '0');
+        els.altPeakText.textContent = '۰ سم';
+        els.resultBanner.classList.remove('show');
+        els.startModal.classList.remove('open');
+        els.buyModal.classList.remove('open');
+        syncUI();
+        renderSceneDice();
+        showBanner(`با موجودی ${formatM(amount)} وارد سفره شدید — موفق باشید!`, 'win', 2800);
+      }
+
+      function openBuyModal(isBroke = false) {
+        els.buyModalErr.textContent = '';
+        els.buyAmountInput.value = '100';
+        els.buyQuickGrid.querySelectorAll('.quick-buy-chip').forEach(c => {
+          c.classList.toggle('selected', c.dataset.val === '100');
+        });
+        if (isBroke) {
+          els.buyModalIcon.textContent = '💸';
+          els.buyModalTitle.textContent = 'موجودی شما تمام شد!';
+          els.buyModalSub.innerHTML = 'برای ادامه بازی می‌توانید دوباره اعتبار به <strong>میلیون تومان</strong> خریداری کنید.';
+          els.btnCancelBuy.style.display = 'none';
+        } else {
+          els.buyModalIcon.textContent = '💰';
+          els.buyModalTitle.textContent = 'خرید اعتبار بیشتر';
+          els.buyModalSub.innerHTML = 'مبلغ مورد نظر برای اضافه شدن به موجودی را به <strong>میلیون تومان</strong> وارد کنید.';
+          els.btnCancelBuy.style.display = 'block';
+        }
+        els.buyModal.classList.add('open');
+      }
+
+      // =========================================================
+      // 8. 3D DIE INSPECTOR IN RULES SHEET
+      // =========================================================
+      const inspector = {
+        rx: 0.32, ry: -0.38, rz: 0,
+        targetRx: 0.32, targetRy: -0.38, raf: null,
+        draw() {
+          els.inspectorSvg.innerHTML = '';
+          els.inspectorSvg.appendChild(svgEl('ellipse', {
+            cx: 100, cy: 128, rx: 40, ry: 10, fill: '#050203', opacity: 0.55
+          }));
+          const g = svgEl('g');
+          render3DDie(g, 100, 72, 66, this.rx, this.ry, this.rz);
+          els.inspectorSvg.appendChild(g);
+        },
+        animateToFace(faceVal) {
+          const t = FACE_TARGET_ROT[faceVal];
+          this.targetRx = t.rx + 0.28;
+          this.targetRy = t.ry - 0.32;
+          els.inspectorCaption.textContent = `روی تاس: ${toFa(faceVal)} — دقیقاً پشت این وجه: ${toFa(7 - faceVal)}`;
+          cancelAnimationFrame(this.raf);
+          const loop = () => {
+            this.rx += (this.targetRx - this.rx) * 0.16;
+            this.ry += (this.targetRy - this.ry) * 0.16;
+            this.draw();
+            if (Math.abs(this.targetRx - this.rx) > 0.005 || Math.abs(this.targetRy - this.ry) > 0.005) {
+              this.raf = requestAnimationFrame(loop);
+            }
+          };
+          this.raf = requestAnimationFrame(loop);
+        }
+      };
+
+      // =========================================================
+      // 9. EVENT LISTENERS
+      // =========================================================
+      els.presetGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn || state.userBalance <= 0) return;
+        state.selectedStake = Math.max(1, Math.min(state.userBalance, Number(btn.dataset.amount)));
+        syncUI();
+      });
+
+      els.btnStakeMinus.addEventListener('click', () => {
+        const step = state.selectedStake <= 10 ? 1 : 5;
+        state.selectedStake = Math.max(1, state.selectedStake - step);
+        syncUI();
+      });
+
+      els.btnStakePlus.addEventListener('click', () => {
+        if (state.userBalance <= 0) return;
+        const step = state.selectedStake < 10 ? 1 : 5;
+        state.selectedStake = Math.min(state.userBalance, state.selectedStake + step);
+        syncUI();
+      });
+
+      els.btnModeOpen.addEventListener('click', () => { state.isSofrehOpen = true; syncUI(); });
+      els.btnModeClosed.addEventListener('click', () => { state.isSofrehOpen = false; syncUI(); });
+      els.btnOpenSofreh.addEventListener('click', openSofreh);
+      els.btnMatchAndLock.addEventListener('click', () => matchPendingRaise(true));
+      els.btnMatchKeepOpen.addEventListener('click', () => matchPendingRaise(false));
+
+      els.btnToggleCloseMid.addEventListener('click', () => {
+        state.isSofrehOpen = false;
+        syncUI();
+        showBanner('سفره بسته شد — دیگر مبلغی اضافه نمی‌شود.', 'push', 2200);
+      });
+
+      els.btnThrowHold.addEventListener('contextmenu', (e) => e.preventDefault());
+      els.btnThrowHold.addEventListener('selectstart', (e) => e.preventDefault());
+      els.btnThrowHold.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        try { els.btnThrowHold.setPointerCapture(e.pointerId); } catch (_) {}
+        startCharge();
+      });
+      els.btnThrowHold.addEventListener('pointerup', (e) => {
+        e.preventDefault();
+        if (state.charging) releaseCharge();
+      });
+      els.btnThrowHold.addEventListener('pointercancel', () => {
+        if (state.charging) releaseCharge();
+      });
+      els.btnThrowHold.addEventListener('lostpointercapture', () => {
+        if (state.charging) releaseCharge();
+      });
+      window.addEventListener('pointerup', () => {
+        if (state.charging) releaseCharge();
+      });
+      window.addEventListener('blur', () => {
+        if (state.charging) releaseCharge();
+      });
+      els.btnQuickThrow.addEventListener('click', () => {
+        if (state.phase === 'ready_to_throw') {
+          Sound.init();
+          launchDice(72 + Math.random() * 22);
+        }
+      });
+
+      // Rival Betting Dock Listeners (when an AI is سفره‌دار)
+      els.rivalBetChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn || state.phase !== 'rival_betting') return;
+        const maxBet = Math.min(state.userBalance, state.rivalSofrehRemaining);
+        if (btn.dataset.bet === 'max') {
+          state.userBetDraft = maxBet;
+        } else {
+          state.userBetDraft = Math.min(maxBet, Number(btn.dataset.bet));
+        }
+        syncUI();
+      });
+      els.btnUserBetMinus.addEventListener('click', () => {
+        if (state.phase !== 'rival_betting') return;
+        const step = state.userBetDraft <= 10 ? 1 : 5;
+        state.userBetDraft = Math.max(0, state.userBetDraft - step);
+        syncUI();
+      });
+      els.btnUserBetPlus.addEventListener('click', () => {
+        if (state.phase !== 'rival_betting') return;
+        const maxBet = Math.min(state.userBalance, state.rivalSofrehRemaining);
+        const step = state.userBetDraft < 10 ? 1 : 5;
+        state.userBetDraft = Math.min(maxBet, state.userBetDraft + step);
+        syncUI();
+      });
+      els.btnRaiseRival.addEventListener('click', userRaiseRivalSofreh);
+      els.btnConfirmUserBet.addEventListener('click', () => confirmUserBetAndRoll(state.userBetDraft));
+      els.btnWatchRivalRoll.addEventListener('click', () => confirmUserBetAndRoll(0));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !e.repeat && state.phase === 'ready_to_throw' && !els.rulesSheet.classList.contains('open') && !els.historySheet.classList.contains('open') && !els.startModal.classList.contains('open') && !els.buyModal.classList.contains('open')) {
+          e.preventDefault();
+          startCharge();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' && state.charging) {
+          e.preventDefault();
+          releaseCharge();
+        }
+      });
+
+      els.btnSound.addEventListener('click', () => {
+        Sound.enabled = !Sound.enabled;
+        els.soundIcon.textContent = Sound.enabled ? '🔊' : '🔇';
+        saveGameState();
+      });
+
+      // Bottom sheets
+      els.btnOpenRules.addEventListener('click', () => {
+        els.rulesSheet.classList.add('open');
+        inspector.animateToFace(1);
+      });
+      els.btnCloseRules.addEventListener('click', () => els.rulesSheet.classList.remove('open'));
+      els.rulesSheet.addEventListener('click', (e) => {
+        if (e.target === els.rulesSheet) els.rulesSheet.classList.remove('open');
+      });
+      els.rulesSheet.querySelectorAll('.inspect-btn').forEach(btn => {
+        btn.addEventListener('click', () => inspector.animateToFace(Number(btn.dataset.face)));
+      });
+
+      els.btnOpenHistory.addEventListener('click', () => els.historySheet.classList.add('open'));
+      els.btnCloseHistory.addEventListener('click', () => els.historySheet.classList.remove('open'));
+      els.historySheet.addEventListener('click', (e) => {
+        if (e.target === els.historySheet) els.historySheet.classList.remove('open');
+      });
+
+      // Start Modal Events
+      els.startQuickGrid.addEventListener('click', (e) => {
+        const chip = e.target.closest('.quick-buy-chip');
+        if (!chip) return;
+        els.startAmountInput.value = chip.dataset.val;
+        els.startModalErr.textContent = '';
+        els.startQuickGrid.querySelectorAll('.quick-buy-chip').forEach(c => c.classList.toggle('selected', c === chip));
+      });
+      els.startAmountInput.addEventListener('input', () => {
+        els.startModalErr.textContent = '';
+        els.startQuickGrid.querySelectorAll('.quick-buy-chip').forEach(c => {
+          c.classList.toggle('selected', c.dataset.val === els.startAmountInput.value.trim());
+        });
+      });
+      els.btnConfirmStart.addEventListener('click', () => {
+        const val = Math.floor(Number(els.startAmountInput.value));
+        if (!Number.isFinite(val) || val < 1 || val > 100000) {
+          els.startModalErr.textContent = 'لطفاً مبلغ معتبری بین ۱ تا ۱۰۰٬۰۰۰ میلیون وارد کنید.';
+          return;
+        }
+        startGameWithAmount(val);
+      });
+
+      // Buy / Top-Up Modal Events
+      els.btnHeaderBuy.addEventListener('click', () => {
+        if (!state.gameStarted) return;
+        openBuyModal(state.userBalance <= 0);
+      });
+      els.buyQuickGrid.addEventListener('click', (e) => {
+        const chip = e.target.closest('.quick-buy-chip');
+        if (!chip) return;
+        els.buyAmountInput.value = chip.dataset.val;
+        els.buyModalErr.textContent = '';
+        els.buyQuickGrid.querySelectorAll('.quick-buy-chip').forEach(c => c.classList.toggle('selected', c === chip));
+      });
+      els.buyAmountInput.addEventListener('input', () => {
+        els.buyModalErr.textContent = '';
+        els.buyQuickGrid.querySelectorAll('.quick-buy-chip').forEach(c => {
+          c.classList.toggle('selected', c.dataset.val === els.buyAmountInput.value.trim());
+        });
+      });
+      els.btnConfirmBuy.addEventListener('click', () => {
+        const val = Math.floor(Number(els.buyAmountInput.value));
+        if (!Number.isFinite(val) || val < 1 || val > 100000) {
+          els.buyModalErr.textContent = 'لطفاً مبلغ معتبری بین ۱ تا ۱۰۰٬۰۰۰ میلیون وارد کنید.';
+          return;
+        }
+        Sound.init();
+        Sound.playCash();
+        state.userBalance += val;
+        state.totalDeposited += val;
+        if (state.selectedStake <= 0 || state.selectedStake > state.userBalance) {
+          state.selectedStake = pickDefaultStake(state.userBalance);
+        }
+        els.buyModal.classList.remove('open');
+        syncUI();
+        showBanner(`${formatM(val)} اعتبار خریداری شد — موجودی: ${formatM(state.userBalance)}`, 'win', 2800);
+        if (state.phase === 'setup' && state.shooterIndex > 0) {
+          setTimeout(() => {
+            if (state.gameStarted && state.phase === 'setup' && state.shooterIndex > 0) {
+              beginRivalSofrehTurn();
+            }
+          }, 900);
+        }
+      });
+      els.btnCancelBuy.addEventListener('click', () => {
+        if (state.userBalance > 0) els.buyModal.classList.remove('open');
+      });
+
+      // Reset Game -> Re-open Start Buy-In Prompt
+      els.btnReset.addEventListener('click', () => {
+        cancelAnimationFrame(state.animRaf);
+        cancelAnimationFrame(state.chargeRaf);
+        state.charging = false;
+        state.gameStarted = false;
+        state.phase = 'setup';
+        state.userBalance = 0;
+        state.totalDeposited = 0;
+        state.userStake = 0;
+        state.rivals = initialRivals(200);
+        state.pendingRaise = null;
+        state.rollsCount = 0;
+        state.history = [];
+        state.trails = [[], []];
+        state.ripples = [];
+        state.dice = idleDice();
+        els.altPeakLine.setAttribute('opacity', '0');
+        els.altPeakText.textContent = '۰ سم';
+        els.resultBanner.classList.remove('show');
+        els.buyModal.classList.remove('open');
+        els.startModalErr.textContent = '';
+        els.startModal.classList.add('open');
+        syncUI();
+        renderSceneDice();
+      });
+
+      // PWA Install Prompt & Offline Service Worker Registration
+      let deferredInstallPrompt = null;
+      const btnInstallPwa = document.getElementById('btnInstallPwa');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (btnInstallPwa) btnInstallPwa.style.display = 'flex';
+      });
+      if (btnInstallPwa) {
+        btnInstallPwa.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch (_) {}
+          deferredInstallPrompt = null;
+          btnInstallPwa.style.display = 'none';
+        });
+      }
+      window.addEventListener('appinstalled', () => {
+        if (btnInstallPwa) btnInstallPwa.style.display = 'none';
+        showBanner('اپلیکیشن بهبود با موفقیت نصب شد!', 'win', 3000);
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      window.addEventListener('load', () => {
+        renderRulesLists();
+        const restored = loadGameState();
+        if (restored) {
+          els.startModal.classList.remove('open');
+          syncUI();
+          renderSceneDice();
+          if (state.userBalance <= 0) {
+            openBuyModal(true);
+          } else if (state.shooterIndex > 0) {
+            setTimeout(() => {
+              if (state.gameStarted && state.phase === 'setup' && state.shooterIndex > 0) {
+                beginRivalSofrehTurn();
+              }
+            }, 900);
+          }
+        } else {
+          syncUI();
+          renderSceneDice();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

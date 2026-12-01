@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "بهبود — بازی تاس سنتی ایرانی",
+  "short_name": "بهبود",
+  "description": "شبیه‌ساز فیزیکی سه‌بعدی بازی تاس سنتی بهبود با سفره باز و بسته، پرتاب بالای سر و اجرای ۱۰۰٪ آفلاین",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14090d",
+  "theme_color": "#14090d",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
